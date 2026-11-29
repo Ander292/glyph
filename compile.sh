@@ -1,69 +1,4 @@
-compile() {
-    
-    local CodeDir="$1"
-    local Name="$2"
-
-    local SrcDir="$CodeDir/src"
-    local IncludeDir="$CodeDir/include"
-    local ObjLocal="$ObjDir/$Name"
-
-    local Sources=()
-    local Objs=()
-
-    for file in "$SrcDir"/*.c;do
-        Sources+=(`basename "$file"`)
-        #ObjC+=(`basename "$file" .c`.obj)
-    done
-
-    mkdir $SrcDir 2> /dev/null
-    mkdir $IncludeDir 2> /dev/null
-    mkdir $ObjLocal 2> /dev/null
-
-    local -n CompFlags="$3"
-    local -n LinkFlags="$4"
-    local IncFlags=(
-        "-I$IncludeDir"
-        "-I$SharedDir"
-    )
-
-    #echo $CodeDir
-    #echo $Name
-    #echo $SrcDir
-    #echo $IncludeDir
-    #echo $ObjLocal
-    #echo ${Sources[@]}
-    #echo ${IncFlags[@]}
-
-    #echo ${Sources[@]}
-    #echo ${CompFlags[@]}
-    #echo ${LinkFlags[@]}
-
-
-    #compiling
-    for file in ${Sources[@]};do
-        local CurrentObj=`basename "$file" .c`.obj
-        local args="$SrcDir/$file -c ${IncFlags[@]} ${CompFlags[@]} -o $ObjLocal/$CurrentObj"
-        #echo "$args"
-        $gccPath $args
-    done
-
-    #linking
-    for file in "$ObjLocal"/*.obj;do
-        Objs+=( $file )
-    done
-
-
-    echo "Linking $2"
-    $gccPath \
-        "${Objs[@]}" \
-        "${IncFlags[@]}" \
-        "${LinkFlags[@]}" \
-        -o "$BinDir/$Name"
-}
-
-mode="$full"
-#full, run, build
-
+mode="full"
 gccPath="cc"
 
 if [ $# -ne 1 ]; then
@@ -74,25 +9,14 @@ else
 fi
 
 Program="glyph"
+RootDir="`pwd`"
 
-RootDir=`pwd`
+CodeDir="$RootDir/code"
 
 BuildDir="$RootDir/build"
-BinDir="$BuildDir/bin"
-ObjDir="$BuildDir/obj"
+ProgramDir="$RootDir"
 
-ProgramDir=$RootDir
 OutputExe="$BuildDir/$Program"
-
-#echo $AssemblerDir
-#echo $EmulatorDir
-#echo $SharedDir
-#echo $AssetsDir
-#echo $BuildDir
-#echo $BinDir
-#echo $ObjDir
-#echo $OutputExeA
-#echo $OutputExeE
 
 mkdir "$BuildDir" 2> /dev/null
 mkdir "$BinDir" 2> /dev/null
@@ -101,35 +25,50 @@ mkdir "$EmulatorDir" 2> /dev/null
 mkdir "$AssetsDir" 2> /dev/null
 mkdir "$SharedDir" 2> /dev/null
 
-CompilationFlags=(
-    #"-Wall"
-    #"-pedantic"
-    "-Wextra"
-    #"-Wconversion"
-    #"-Wundef"
-    #"-Wstrict-overflow=5"
-    "-fdiagnostics-show-option"
-    #"-g"
-    "-DLINUX"
-    #"-Darm"
-    "-O2"
-    #"-fsanitize=address"
-    # "-masm=intel"
+Sources=(
+    "main.c"
+
+    "input_parser.c"
+    "system/io.c"
+
+    "res/res.c"
+
+    "string/string_buffer_a.c"
+    "string/string_buffer_u32.c"
+    "string/string_buffer_shared.c"
+    "string/string_list.c"
 )
 
-LinkerFlags=(
-    "-pedantic"
-#    "-m64"
+IncludeDirs=(
+    "."
 )
 
-case "$mode" in
-    "build")
-        compile "$ProgramDir" "$Program" "CompilationFlags" "LinkerFlags"
-        ;;
-    "run")
-        # Not done yet
-        ;;
-    "full")
-        compile "$ProgramDir" "$Program" "CompilationFlags" "LinkerFlags"
-        ;;
-esac
+Flags=(
+    "-masm=intel"
+    "-g"
+    "-DDEBUG"
+    "-DUNIX"
+    "-std=c2x"
+)
+
+i=0
+for src in ${Sources[@]}; do
+    Sources[i]="$CodeDir/$src"
+    i=`expr $i + 1`
+done
+
+i=0
+for src in ${IncludeDirs[@]}; do
+    IncludeDirs[i]="-I$CodeDir/$src"
+    i=`expr $i + 1`
+done
+
+if [ $mode == "build" -o $mode == "full" ]
+then
+    $gccPath ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} -o $OutputExe
+fi
+
+if [ $mode == "run"  -o  $mode == "full" ]
+then
+    $OutputExe
+fi

@@ -260,7 +260,12 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
                     break;
                 }
             }
+            if(TEST_FLAG_LOCAL(FLAG_NEWLINE_ENTER)){
+                assignKeybind(KEY_NEWLINE, COMMAND_NEWLINE);
+            }
             stringIntoInput(dest, tempBuffer, Feedback);
+            
+            assignKeybind(KEY_NEWLINE, COMMAND_NEUTRAL);
             break;
         }
         case FORMAT_UTF16:
@@ -286,7 +291,7 @@ static void drawRows(string_a *buffer){
         Die("Invalid list type caught in drawRows()");
     }
 
-    char rowNum[5];
+    char rowNum[6];
     i32 maxRows = GlobalConsoleInfo.Rows;
     if(TEST_FLAG_GLOBAL(GLOBAL_FLAG_SHOWHEADER)) maxRows -= 1;
 
@@ -434,6 +439,7 @@ static void editorRefreshScreen(){
     PrintA(ESC_SHOW_CURSOR);
 }
 
+// IMPORTANT: Fix this, reset especially
 
 static inline bool32 deleteLocalEditorState(u8 ind){
     if(ind >= EDITOR_STATE_COUNT) return false;

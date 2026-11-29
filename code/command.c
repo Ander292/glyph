@@ -402,7 +402,7 @@ static void executeCommand(command_type ct){
         }break;
 
         case COMMAND_NEUTRAL:
-            postEditorMessage(messageDurationDefault, "COMMAND_NEUTRAL recieved");
+            //postEditorMessage(messageDurationDefault, "COMMAND_NEUTRAL recieved");
             break;
         default:
             postEditorMessage(messageDurationDefault, "Invalid command type : %x", ct);

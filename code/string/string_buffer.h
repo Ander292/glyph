@@ -102,7 +102,7 @@ bool32 TerminateStringOnPosA(string_a *str, u32 pos);
 
 string_a *CreateCopyA(string_a *str, u32 startOffest, u32 endOffset);
 
-#define PrintBufferA(buffer) writeOutput((buffer).data, (buffer).len);
+#define PrintBufferA(buffer) io_WriteOutput((buffer).data, (buffer).len);
 #define WriteToBufferA(buffer, str) StringAppendEndA((buffer), (str), strlen(str))
 
 /* string_buffer_u32 */

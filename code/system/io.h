@@ -1,13 +1,15 @@
 #ifndef SYS_IO_H
 #define SYS_IO_H
 
-#define WINDOWS
+//#define WINDOWS
+//#define UNIX
 
 #include "types.h"
 #include "res/escape.h"
 #include "errno.h"
 #include <string.h>
 #include <time.h>
+#include <stdarg.h>
 
 typedef enum read_result_type{
     TYPE_ANSI,
@@ -38,8 +40,8 @@ console_info term_GetConsoleSystemInfo();
 char *io_GetInputOutputErrorString();
 void Die(const char *format, ...);
 
-u32 writeOutput(const char *src, u32 size);
-#define PrintA(str) writeOutput(str, strlen(str))
+u32 io_WriteOutput(const char *src, u32 size);
+#define PrintA(str) io_WriteOutput(str, strlen(str))
 
 static inline i32 charGetByteCount(char c){
     if(c == 0) return 0;

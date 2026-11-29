@@ -16,7 +16,7 @@ static inline void universalCheck(char character, int *byteCountAdr){
 #ifdef WINDOWS
 #include "win32.c"
 #elif defined UNIX
-#include "unix32.c"
+#include "unix.c"
 #endif
 
 read_result io_ReadConsoleInput(){

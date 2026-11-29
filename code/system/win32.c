@@ -16,7 +16,7 @@ HANDLE hStderr;
 static inline char readByte();
 
 /* Terminal */
-void term_disableRawMode(){
+static void term_disableRawMode(){
     DWORD ConsoleMode = OldConsoleModeIn;
     SetConsoleMode(hStdin, ConsoleMode);
     ConsoleMode = OldConsoleModeOut;
@@ -27,7 +27,7 @@ void term_disableRawMode(){
     PrintA(ESC_RESET_CURSOR_ATTRIBUTES);
 }
 
-void term_enableRawMode(){
+static void term_enableRawMode(){
     DWORD ConsoleMode;
 
     /* Stdin */
@@ -99,7 +99,7 @@ static inline char readByte(){
     return result;
 }
 
-u32 writeOutput(const char *src, u32 size){
+u32 io_WriteOutput(const char *src, u32 size){
     DWORD Feedback;
 
     if((!WriteFile(hStdout, src, size, &Feedback, NULL)) || (Feedback != size)){

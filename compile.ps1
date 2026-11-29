@@ -4,8 +4,9 @@ param (
 # full, run, build, buildP
 $RootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $CodeDir = Join-Path $RootDir "code"
+$Program = "build/main.exe"
 
-$OutPath = Join-Path "$RootDir" "build/main.exe"
+$OutPath = Join-Path "$RootDir" "$Program"
 
 $Sources = @(
     "main.c"

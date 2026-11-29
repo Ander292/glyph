@@ -1,0 +1,109 @@
+#ifndef UNIX_C
+#define UNIX_C
+
+#include "res/escape.h"
+#include "types.h"
+#include "io.h"
+
+#include <stdlib.h>
+
+#include <termios.h>
+#include <unistd.h>
+#include <sys/select.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <sys/ioctl.h>
+
+static inline char readByte();
+
+static struct termios orig_termios;
+
+static void term_disableRawMode(){
+    tcsetattr(STDIN_FILENO, TCSAFLUSH, &orig_termios);
+    PrintA(ESC_MOVE_TO_MAIN_BUFFER);
+    PrintA(ESC_YESOVERFLOW);
+}
+
+static void term_enableRawMode(){
+    tcgetattr(STDIN_FILENO, &orig_termios);
+    atexit(term_disableRawMode);
+    struct termios raw = orig_termios;
+    raw.c_iflag &= ~(BRKINT | ICRNL | INPCK | ISTRIP | IXON);
+    raw.c_oflag &= ~(OPOST);
+    raw.c_cflag |= (CS8);
+    raw.c_lflag &= ~(ECHO | ICANON | IEXTEN | ISIG);
+    // raw.c_cc[VMIN] = 0;
+    // raw.c_cc[VTIME] = 1;
+    tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw);
+}
+
+console_info term_GetConsoleSystemInfo(){
+    console_info Result;
+
+    struct winsize ws;
+    if(ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1 || ws.ws_col == 0){
+        Die("Couldn't get terminal size");
+    }else{
+        Result.Cols = ws.ws_col;
+        Result.Rows = ws.ws_row;
+    }
+
+    Result.CurrentTime = time(NULL);
+
+    return Result;
+}
+
+void term_PrepareConsole(){
+    term_enableRawMode();
+
+    PrintA(ESC_MOVE_TO_AUX_BUFFER);
+    PrintA(ESC_NOOVERFLOW);
+    atexit(term_disableRawMode);
+}
+
+static inline char readByte(){
+    char result;
+    int readFeedback = read(STDIN_FILENO, &result, sizeof(char));
+    if(readFeedback < 0){
+        Die("Error reading stdin. (readByte)");
+    }
+
+    return result;
+}
+
+u32 io_WriteOutput(const char *src, u32 size){
+    return write(STDOUT_FILENO, src, size);
+}
+
+i64 io_FileWrite(const char *destPath, char *string, u32 size){
+    int fd = open(destPath, O_CREAT | O_WRONLY, 0644);
+
+    if(fd < 0) return -1; //die("Error crating file %s", destPath);
+
+    uint32 Feedback = write(fd, string, size);
+    if(Feedback == 0) return -1; //die("Fatal error writing to fd %d", fd);
+    close(fd);
+
+    return Feedback;
+}
+
+i64 io_FileRead(const char *filePath, char *destBuffer, u32 maxBufferSize){
+    int fd = open(filePath, O_RDONLY);
+    if(fd < 0) return -1; //die("Error opening file %s", filePath);
+
+    uint32 Feedback = read(fd, destBuffer, maxBufferSize);
+    if(Feedback == 0) return -1; //die("Fatal error reading fd %d", fd);
+    close(fd);
+    return Feedback;
+}
+
+i64 io_GetFileSize(const char *filePath){
+    struct stat st;
+    if(stat(filePath, &st) == 1) return -1; //die("Error stating file %s", filePath);
+
+    int64 Result = st.st_size;
+
+    return Result;
+}
+
+#endif /* UNIX_C */
