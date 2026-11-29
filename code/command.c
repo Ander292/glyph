@@ -78,15 +78,7 @@ static void executeCommand(command_type ct){
                     postEditorMessage(2*messageDurationDefault, "Invalid file: %s : %s", feedback->data, io_GetInputOutputErrorString());
                     break;
                 }
-#if 0
-                FreeList(&EC.List);
-                
-                EC.List = CreateListWithRows(1, LIST_TYPE_UTF32);
 
-                E.Cursor = (int_pair){0, 0};
-#else
-                resetLocalEditorState(GET_EDITOR_ID());
-#endif
                 //strncpy(EC.File, feedback->data, sizeof(EC.File));
                 u32 copySize = MIN_VAL(feedback->len, sizeof(EC.File) - 1);
                 memcpy(EC.File, feedback->data, copySize);
@@ -98,7 +90,7 @@ static void executeCommand(command_type ct){
         }break;
         case COMMAND_SHOWNUMBER_TOGGLE: TOGGLE_FLAG_GLOBAL(GLOBAL_FLAG_SHOWNUMBERS); break;
         case COMMAND_SHOWHEADER_TOGGLE: TOGGLE_FLAG_GLOBAL(GLOBAL_FLAG_SHOWHEADER); break;
-        case COMMAND_SYNTAX: TOGGLE_FLAG_LOCAL(FLAG_SYNTAX); break;
+        case COMMAND_SYNTAX: TOGGLE_FLAG_GLOBAL(GLOBAL_FLAG_SYNTAX); break;
         case COMMAND_INSERT: TOGGLE_FLAG_GLOBAL(GLOBAL_FLAG_INSERT); break;
         case COMMAND_GOTO_LINE:{
             string_a *result = editorPromtHeader("Goto line:");
@@ -155,7 +147,7 @@ static void executeCommand(command_type ct){
                             EC.Cursor.Y = i;
 
                             fixCursorPossition();
-                            if(TEST_FLAG_LOCAL(FLAG_SYNTAX))
+                            if(TEST_FLAG_GLOBAL(GLOBAL_FLAG_SYNTAX))
                                 syntaxHighlight(&EC.List);
                             else
                                 resetSyntaxHighlight(&EC.List);
@@ -175,6 +167,13 @@ static void executeCommand(command_type ct){
                                 case '\r':
                                     // Search further
                                     resultPtr = StrstrU32(resultPtr + result32->len, result32->data);
+
+                                    if(TEST_FLAG_GLOBAL(GLOBAL_FLAG_SYNTAX)){
+                                        syntaxHighlight(&EC.List);
+                                    }else{
+                                        resetSyntaxHighlight(&EC.List);
+                                    }
+                                    
                                     break;
                                 case 'r':
                                     // Return to old possition

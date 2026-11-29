@@ -1,5 +1,6 @@
 #include "io.h"
 #include <stdio.h>
+#include <stdlib.h>
 
 static inline void universalCheck(char character, int *byteCountAdr){
     if(((character >= 'a' && character <= 'z') || 

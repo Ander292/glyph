@@ -29,6 +29,7 @@ $Flags = @(
     "-masm=intel"
     "-g"
     "-DDEBUG"
+    "-DWINDOWS"
     "-std=c23"
 )
 

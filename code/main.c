@@ -16,7 +16,6 @@ static console_info GlobalConsoleInfo = {0};
 static string_a *editorPromtHeader(char *promt);
 static inline bool32 deleteLocalEditorState(u8 ind);
 static bool32 createLocalEditorState(u8 ind);
-static inline bool32 resetLocalEditorState(u8 ind);
 static inline bool32 switchEditorState(u8 ind);
 
 static void executeCommand(command_type ct);
@@ -33,13 +32,6 @@ static inline void syntaxHighlight(string_list *list){
 
 static inline void resetSyntaxHighlight(string_list *list){
     ListForeachString(list, ResetHighlightU32);
-}
-
-static inline void switchEditorContext(u8 bufferID){
-    SET_EDITOR_ID(bufferID);
-    if(!TEST_FLAG_LOCAL(FLAG_INITIALIZED)){
-        resetLocalEditorState(bufferID);
-    }
 }
 
 static inline void insertCharAtPosList(string_list *List, wchar32 ci, int Row, int Col){
@@ -242,7 +234,8 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
     if(Feedback != fileSize) 
         postEditorMessage(messageDurationDefault, "Possible load error (Exp: %u | Rec: %u)", fileSize, Feedback);
 
-    resetLocalEditorState(index);
+    FreeList(&destState->List);
+    destState->List = CreateListWithRows(1, LIST_TYPE_UTF32);
 
     if(!TEST_FLAG_LOCAL(FLAG_FORCE)){
         /* TODO: Check for file types */
@@ -315,9 +308,6 @@ static void drawRows(string_a *buffer){
 
             string *row = GetStringAtIndex(&EC.List, i + verticallOffset);
             if(row == NULL) Die("Row was null, im out");
-#if 1
-            //i32 startOffset = horizontalOffset;
-            //(i < str->len - endOffset) && (i < maxCharCount + startOffset)
 
             i32 rowRemainingCharCount = (row->len - horizontalOffset);
             i32 targetCols = MIN_VAL(maxCols, rowRemainingCharCount);
@@ -343,44 +333,6 @@ static void drawRows(string_a *buffer){
                 }
                 WriteToBufferA(buffer, ESC_RESET_TEXT_ATTRIBUTES);
             }
-
-#else
-#if 0
-            /* Deciding how much to write */
-            int startOffset;
-            int byteCount = stringCharToByteCount(row, horizontalOffset, 0, maxCols, &startOffset);
-            if(byteCount == -1){
-                WriteToBuffer(buffer, "<--");
-            }else{
-                stringAppendEnd(buffer, row->data + startOffset, byteCount);
-                WriteToBuffer(buffer, ESC_RESET_TEXT_ATTRIBUTES);
-            }
-#else
-            int startOffset;
-            int byteCount = stringCharToByteCount(row, horizontalOffset, 0, maxCols, &startOffset);
-            if(byteCount == -1){
-                WriteToBuffer(buffer, "<--");
-            }else{
-                string *formatBuffer = stringCreateHeap(row->maxSize);
-                char prevTokenId = TOKEN_NEUTRAL;
-                int escLen = 0;
-                for(int j = horizontalOffset; (j < maxCols + horizontalOffset) && (j < row->len); j++){
-                    character c = getCharAtPosEx(row, j);
-                    if(c.tokenId != prevTokenId){
-                        char *escSeqInsert = token_escape[c.tokenId];
-                        escLen += strlen(escSeqInsert);
-                        WriteToBuffer(formatBuffer, escSeqInsert);
-                        prevTokenId = c.tokenId;
-                    }
-                    stringAppendEnd(formatBuffer, c.arr, c.byteCount);
-                }
-
-                stringAppendEnd(buffer, formatBuffer->data, byteCount + escLen);
-                stringFreeHeap(formatBuffer);
-                WriteToBuffer(buffer, ESC_RESET_TEXT_ATTRIBUTES);
-            }
-#endif
-#endif
         }
 
         if(i < maxRows - 1)
@@ -439,21 +391,6 @@ static void editorRefreshScreen(){
     PrintA(ESC_SHOW_CURSOR);
 }
 
-// IMPORTANT: Fix this, reset especially
-
-static inline bool32 deleteLocalEditorState(u8 ind){
-    if(ind >= EDITOR_STATE_COUNT) return false;
-    editor_state *const focusedState = E.states + ind;
-    
-    if(!TEST_FLAG(focusedState->Flags, FLAG_INITIALIZED)) return false;
-
-    FreeList(&focusedState->List);
-    CLEAR_FLAG(focusedState->Flags, FLAG_INITIALIZED);
-
-    E.stateCount--;
-    return true;
-}
-
 static bool32 createLocalEditorState(u8 ind){
     if(ind >= EDITOR_STATE_COUNT) return false;
     editor_state *const focusedState = E.states + ind;
@@ -470,10 +407,18 @@ static bool32 createLocalEditorState(u8 ind){
     focusedState->List = CreateListWithRows(1, LIST_TYPE_UTF32);
 }
 
-static inline bool32 resetLocalEditorState(u8 ind){
-    deleteLocalEditorState(ind);
+// IMPORTANT: Fix this, reset especially
+static inline bool32 deleteLocalEditorState(u8 ind){
+    if(ind >= EDITOR_STATE_COUNT) return false;
+    editor_state *const focusedState = E.states + ind;
     
-    return createLocalEditorState(ind);
+    if(!TEST_FLAG(focusedState->Flags, FLAG_INITIALIZED)) return false;
+
+    FreeList(&focusedState->List);
+    CLEAR_FLAG(focusedState->Flags, FLAG_INITIALIZED);
+
+    E.stateCount--;
+    return true;
 }
 
 static inline bool32 switchEditorState(u8 ind){
@@ -587,7 +532,7 @@ int main(int argc, char *argv[], char *envp[]){
     
     postEditorMessage(messageDurationDefault, "Ctrl+e to open help");
 
-    switchEditorContext(0);
+    createLocalEditorState(0);
     resetKeybinds();
 
     if(argc > 1){
@@ -605,7 +550,11 @@ int main(int argc, char *argv[], char *envp[]){
         updateStatus();
 
         if(TEST_FLAG_LOCAL(FLAG_RENDER)){
-            syntaxHighlight(&EC.List);
+            if(TEST_FLAG_GLOBAL(GLOBAL_FLAG_SYNTAX))
+                syntaxHighlight(&EC.List);
+            else
+                resetSyntaxHighlight(&EC.List);
+
             editorRefreshScreen();
             CLEAR_FLAG_LOCAL(FLAG_RENDER);
         }

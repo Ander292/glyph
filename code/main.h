@@ -97,10 +97,11 @@ typedef struct global_editor_state{
  * GLOBAL FLAGS structure (bit by bit):
  *   altbuf   global 
  *  aaaaaaaa RxxxxIHN
- *  ┃┃┃┃┃┃┃┃ ┃    ┃┃┃
- *  ┗┻┻╋┻┻┻┛ ┃    ┃┃┗> SHOWNUMBERS flag
- *     ┃     ┃    ┃┗━> SHOWHEADER flag
- *     ┃     ┃    ┗━━> INSERT_MODE flag (if character inserts cause shifting of others after it)
+ *  ┃┃┃┃┃┃┃┃ ┃   ┃┃┃┃
+ *  ┗┻┻╋┻┻┻┛ ┃   ┃┃┃┗> SHOWNUMBERS flag
+ *     ┃     ┃   ┃┃┗━> SHOWHEADER flag
+ *     ┃     ┃   ┃┗━━> INSERT_MODE flag (if character inserts cause shifting of others after it)
+ *     ┃     ┃   ┗━━━> SYNTAX flag
  *     ┃     ┗━━━━━━━> RUNNING flag
  *     ┃
  *     ┗━━━━━━━━━━━━━> Current editor id (use to get GET_EDITOR_ID())
@@ -109,6 +110,7 @@ typedef struct global_editor_state{
 #define GLOBAL_FLAG_SHOWNUMBERS    (1 << 0)
 #define GLOBAL_FLAG_SHOWHEADER     (1 << 1)
 #define GLOBAL_FLAG_INSERT         (1 << 2)
+#define GLOBAL_FLAG_SYNTAX         (1 << 3)
 #define GLOBAL_FLAG_RUNNING        (1 << 7)
 
 #define ALTVIEW_SHIFT       (8)
@@ -117,20 +119,20 @@ typedef struct global_editor_state{
 #define GET_EDITOR_ID()      (((GLOBAL_FLAGS) >> ALTVIEW_SHIFT) & ALTVIEW_MASK)
 #define SET_EDITOR_ID(f)     ((GLOBAL_FLAGS) = (((GLOBAL_FLAGS) & ~(ALTVIEW_MASK << ALTVIEW_SHIFT)) | (((f) & ALTVIEW_MASK) << ALTVIEW_SHIFT)))
 
-#define DEFAULT_GLOBAL_FLAGS (GLOBAL_FLAG_RUNNING | GLOBAL_FLAG_SHOWHEADER | GLOBAL_FLAG_SHOWNUMBERS | GLOBAL_FLAG_INSERT)
+#define DEFAULT_GLOBAL_FLAGS (GLOBAL_FLAG_RUNNING | GLOBAL_FLAG_SHOWHEADER | GLOBAL_FLAG_SHOWNUMBERS | GLOBAL_FLAG_INSERT | GLOBAL_FLAG_SYNTAX)
 
 /**
  * FLAGS structure (bit by bit):
  *    file    editor 
- *  xxxheern IxFfSTOD
- *     ┃┃┃┃┃ ┃ ┃┃┃┃┃┃  
- *     ┃┃┃┃┃ ┃ ┃┃┃┃┃┃  
- *     ┃┃┃┃┃ ┃ ┃┃┃┃┃┃ 
- *     ┃┃┃┃┃ ┃ ┃┃┃┃┃┃
- *     ┃┃┃┃┃ ┃ ┃┃┃┃┃┗━━━> DIRTY flag (set if the file has been edited since last save/load
- *     ┃┃┃┃┃ ┃ ┃┃┃┃┗━━━━> READONLY flag (if true then insertion into the rows is prohibited)
- *     ┃┃┃┃┃ ┃ ┃┃┃┗━━━━━> TO_RENDER flag (will not rerender the scren if its zero)
- *     ┃┃┃┃┃ ┃ ┃┃┗━━━━━━> SYNTAX flag (will highlight if set)
+ *  xxxheern IxFfxTOD
+ *     ┃┃┃┃┃ ┃ ┃┃ ┃┃┃  
+ *     ┃┃┃┃┃ ┃ ┃┃ ┃┃┃  
+ *     ┃┃┃┃┃ ┃ ┃┃ ┃┃┃ 
+ *     ┃┃┃┃┃ ┃ ┃┃ ┃┃┃
+ *     ┃┃┃┃┃ ┃ ┃┃ ┃┃┗━━━> DIRTY flag (set if the file has been edited since last save/load
+ *     ┃┃┃┃┃ ┃ ┃┃ ┃┗━━━━> READONLY flag (if true then insertion into the rows is prohibited)
+ *     ┃┃┃┃┃ ┃ ┃┃ ┗━━━━━> TO_RENDER flag (will not rerender the scren if its zero)
+ *     ┃┃┃┃┃ ┃ ┃┃
  *     ┃┃┃┃┃ ┃ ┃┗━━━━━━━> TO_FORMAT flag (will format syntax before next render)
  *     ┃┃┃┃┃ ┃ ┗━━━━━━━━> FORCE flag (will not check file type on reload)
  *     ┃┃┃┃┃ ┗━━━━━━━━━━> INITIALIZED flag (set if the buffer is used)
@@ -148,15 +150,15 @@ typedef struct global_editor_state{
 #define FORMAT_BIN      (2)
 #define FORMAT_UNUSED   (3)
 
-#define GET_LOCAL_FORMAT_NUMBER()     (((CURRENT_LOCAL_FLAGS) >> FORMAT_SHIFT) & FORMAT_MASK)
-#define SET_LOCAL_FORMAT_NUMBER(f)    ((CURRENT_LOCAL_FLAGS) = (((CURRENT_LOCAL_FLAGS) & ~(FORMAT_MASK << FORMAT_SHIFT)) | (((f) & FORMAT_MASK) << FORMAT_SHIFT)))
-#define GET_FORMAT_STRING(f)    (Formats[f])
+#define GET_LOCAL_FORMAT_NUMBER()   (((CURRENT_LOCAL_FLAGS) >> FORMAT_SHIFT) & FORMAT_MASK)
+#define SET_LOCAL_FORMAT_NUMBER(f)  ((CURRENT_LOCAL_FLAGS) = (((CURRENT_LOCAL_FLAGS) & ~(FORMAT_MASK << FORMAT_SHIFT)) | (((f) & FORMAT_MASK) << FORMAT_SHIFT)))
+#define GET_FORMAT_STRING(f)        (Formats[f])
 
 #define FLAG_DIRTY          (1 << 0)
 #define FLAG_READONLY       (1 << 1)
 #define FLAG_RDONLY         FLAG_READONLY
 #define FLAG_RENDER         (1 << 2)
-#define FLAG_SYNTAX         (1 << 3)
+
 #define FLAG_FORMAT         (1 << 4)
 #define FLAG_FORCE          (1 << 5)
 
