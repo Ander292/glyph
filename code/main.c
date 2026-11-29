@@ -276,6 +276,7 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
     CLEAR_FLAG_LOCAL(FLAG_DIRTY);
 }
 
+
 /* Rendering */
 
 static void drawRows(string_a *buffer){
@@ -550,10 +551,11 @@ int main(int argc, char *argv[], char *envp[]){
         updateStatus();
 
         if(TEST_FLAG_LOCAL(FLAG_RENDER)){
-            if(TEST_FLAG_GLOBAL(GLOBAL_FLAG_SYNTAX))
+            if(TEST_FLAG_GLOBAL(GLOBAL_FLAG_SYNTAX)){
                 syntaxHighlight(&EC.List);
-            else
+            }else{
                 resetSyntaxHighlight(&EC.List);
+            }
 
             editorRefreshScreen();
             CLEAR_FLAG_LOCAL(FLAG_RENDER);
@@ -566,7 +568,6 @@ int main(int argc, char *argv[], char *envp[]){
                 executeCommand(translateCommandKey(pr.command));
             }else{
                 if(TEST_FLAG_LOCAL(FLAG_READONLY)) break;
-                //stringAppendEnd(&OutputBuffer, rr.bytes, ci.byteCount);
             
                 SET_FLAG_LOCAL(FLAG_DIRTY);
                 insertCharAtPosList(&EC.List, pr.character, EC.Cursor.Y, EC.Cursor.X);
