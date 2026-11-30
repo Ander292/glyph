@@ -190,9 +190,10 @@ static void stringIntoInput(string_list *dest, const char *str, int64 len){
         wchar32 c = GetCharAtPosU32(inputString, i);
         u32 byteCount = charGetByteCount(c);
 
-        read_result rr = {0};
-        rr.size = byteCount;
-        *(u32*)rr.bytes = c;
+        read_result rr = createFromChar32(c);
+        // read_result rr = {0};
+        // rr.size = byteCount;
+        // *(u32*)rr.bytes = c;
 
         parser_result pr = parser_ParseInput(rr);
         switch(pr.type){

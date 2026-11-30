@@ -41,14 +41,17 @@ void StringAppendEndU32(string_u32 *str, const char *c, u32 size){
 
     
     char *tokenStart = str->tokenId + str->len;
+    memset(tokenStart, 0, size);
     
     //str->len += size;
     //memcpy(dataStart, c, size);
+    
     for(u32 i = 0; i < size;){
         u32 byteCount = charGetByteCount(c[i]);
         char *writePtr = (char*)(str->data + str->len);
-        memcpy(writePtr, c + i, byteCount);
         
+        memcpy(writePtr, c + i, byteCount);
+
         if(4 - byteCount > 0){
             memset(writePtr + byteCount, 0, 4 - byteCount);
         }

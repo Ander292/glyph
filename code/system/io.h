@@ -51,6 +51,19 @@ static inline i32 charGetByteCount(char c){
     if((c & 0xF8) == 0xF0) return 4;
 }
 
+static inline read_result createFromChar32(wchar32 c){
+    u32 charC = charGetByteCount(c);
+
+    read_result rr = {0};
+    rr.size = charC;
+    *(u32*)rr.bytes = c;
+    if(rr.bytes[0] == ESC_SEQ[0]) rr.type = TYPE_ESCAPE;
+    else if(rr.size == 1) rr.type = TYPE_ANSI;
+    else rr.type = TYPE_UTF32;
+
+    return rr;
+}
+
 i64 io_GetFileSize(const char *filePath);
 i64 io_FileRead(const char *filePath, char *destBuffer, u32 maxBufferSize);
 i64 io_FileWrite(const char *destPath, char *string, u32 size);
