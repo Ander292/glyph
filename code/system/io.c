@@ -23,8 +23,11 @@ static inline void universalCheck(char character, int *byteCountAdr){
 read_result io_ReadConsoleInput(){
     read_result result = {0};
 
-    result.bytes[0] = readByte();
-    if(result.bytes[0] == ESC_SEQ[0]){
+    result.bytes[0] = pollByte();
+    if(result.bytes[0] == 0){
+        result.type = TYPE_EMPTY;
+        result.size = 0;
+    }else if(result.bytes[0] == ESC_SEQ[0]){
         result.type = TYPE_ESCAPE;
         result.size = 3;
 

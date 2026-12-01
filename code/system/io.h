@@ -11,7 +11,10 @@
 #include <time.h>
 #include <stdarg.h>
 
+#define TIMEOUT_MS 100
+
 typedef enum read_result_type{
+    TYPE_EMPTY,
     TYPE_ANSI,
     TYPE_UTF32,
     TYPE_ESCAPE

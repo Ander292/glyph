@@ -1,6 +1,10 @@
 #ifndef WIN32_C
 #define WIN32_c
 
+
+#define WIN32_LEAN_AND_MEAN
+#define NOGDI
+
 #include <stdio.h>
 #include <windows.h>
 #include "res/escape.h"
@@ -86,6 +90,73 @@ static inline LPSTR WIN32_formatError(DWORD dwError){
     );
 
     return MessageBuffer;
+}
+
+int GetNumberOfCharInputEvents(){
+    DWORD TotalEvents = 0;
+    
+    // Get the total number of events in the buffer
+    if(!GetNumberOfConsoleInputEvents(hStdin, &TotalEvents)) {
+        Die("Fatal error reading input events");
+    }
+    if(TotalEvents == 0){
+        return 0;
+    }
+
+    if(TotalEvents > 100){
+        int testVar = 67 + 68;
+    }
+
+    INPUT_RECORD records[TotalEvents];
+    DWORD EventsRead = 0;
+
+    if(!PeekConsoleInputA(hStdin, records, TotalEvents, &EventsRead)){
+        return 0;
+    }
+
+    // Count only the keyboard events
+    int CharMsgCount = 0;
+    for(DWORD i = 0; i < EventsRead; ++i){
+        if(records[i].EventType == KEY_EVENT){
+            KEY_EVENT_RECORD key = records[i].Event.KeyEvent;
+            
+            if(key.bKeyDown && key.uChar.UnicodeChar != L'\0'){
+                CharMsgCount++;
+            }
+        }
+    }
+
+    return CharMsgCount;
+}
+
+static inline bool32 readyToRead(){
+    DWORD Feedback;
+    switch(GetFileType(hStdin)){
+        case FILE_TYPE_CHAR:
+            Feedback = GetNumberOfCharInputEvents();
+            break;
+        case FILE_TYPE_PIPE:
+            PeekNamedPipe(hStdin, NULL, 0, NULL, &Feedback, NULL);
+            break;
+        default:
+            Die("Error reading stdin : Invalid stdin handle!\n");
+            break;
+    }
+
+    return Feedback != 0;
+}
+
+static inline char pollByte(){
+    u32 elapsed = 0, interval = 5;
+    while(elapsed < TIMEOUT_MS){
+        if(readyToRead()){
+            return readByte();
+        }
+        Sleep(interval);
+        elapsed += interval;
+    }
+
+    return (char)0;
 }
 
 /* Input output */

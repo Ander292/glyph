@@ -8,9 +8,9 @@
             "name": "(gdb) Debugger Launch",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/main.exe",
+            "program": "${workspaceFolder}/build/glyph.exe",
             "args": [
-                "C:\\Users\\Korisnik\\Desktop\\test.txt"
+                //"C:\\Users\\Korisnik\\Desktop\\test.txt"
                 //"C:\\Users\\Korisnik\\test.txt"
                 // "Lana.txt"
                 //"D:\\Documents\\Fakultet\\Principi\\Bitwise\\zad.txt"

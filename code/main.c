@@ -563,7 +563,7 @@ int main(int argc, char *argv[], char *envp[]){
         }
 
         read_result r = io_ReadConsoleInput();
-        if(r.bytes != 0){
+        if(r.bytes[0] != 0){
             parser_result pr = parser_ParseInput(r);
             if(pr.type == RESULT_TYPE_COMMAND){
                 executeCommand(translateCommandKey(pr.command));

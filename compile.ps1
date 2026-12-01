@@ -1,10 +1,11 @@
 param (
-    [string]$mode = "full"
+    [string]$mode = "full",
+    [string]$endPath = ""
 )
 # full, run, build, buildP
 $RootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $CodeDir = Join-Path $RootDir "code"
-$Program = "build/main.exe"
+$Program = "build/glyph.exe"
 
 $OutPath = Join-Path "$RootDir" "$Program"
 
@@ -25,13 +26,18 @@ $Sources = @(
 $IncludeDirs = @(
     "."
 )
+
 $Flags = @(
     "-masm=intel"
-    "-g"
-    "-DDEBUG"
-    #"-O2"
     "-DWINDOWS"
     "-std=c23"
+)
+$FlagsDebug = @(
+    "-g"
+    "-DDEBUG"
+)
+$FlagsProd = @(
+    "-O2"
 )
 
 $Sources = $Sources | ForEach-Object { Join-Path "$CodeDir" "$_" }
@@ -41,10 +47,24 @@ $IncludeFlags = $IncludeFlags | ForEach-Object { "-I$CodeDir" + "$_" }
 # echo $IncludeFlags
 
 if($mode -eq "build" -OR $mode -eq "full"){
-    gcc $Sources $IncludeFlags $Flags -o $OutPath
+    gcc $Sources $IncludeFlags $Flags $FlagsDebug -o $OutPath
 }
-if($mode -eq "run"){
-    & $OutPath
+if($mode -eq "buildP"){
+    gcc $Sources $IncludeFlags $Flags $FlagsProd -o $OutPath
+}
+if($mode -eq "run" -OR $mode -eq "full"){
+    if($endPath -eq ""){
+        & $OutPath
+    }else{
+        & $OutPath $endPath
+    }
+}
+if($mode -eq "update"){
+    if($endPath -eq ""){
+        cp "$OutPath" "C:\\bin\"
+    }else{
+        cp "$OutPath" "$endPath"
+    }
 }
 
 # $ProjectName = "glyph"
