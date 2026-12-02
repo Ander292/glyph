@@ -6,7 +6,8 @@
 
 #include "types.h"
 #include "res/escape.h"
-#include "errno.h"
+
+#include <errno.h>
 #include <string.h>
 #include <time.h>
 #include <stdarg.h>

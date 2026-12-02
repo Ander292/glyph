@@ -19,6 +19,7 @@ static bool32 createLocalEditorState(u8 ind);
 static inline bool32 switchEditorState(u8 ind);
 
 static void executeCommand(command_type ct);
+static inline void messageCreate(editor_message *dest, time_t duration, const char *text, ...);
 
 static inline void syntaxHighlightGlobal(string_list *list){
     ListForeachString(list, SyntaxHighlightStringU32);
@@ -26,8 +27,19 @@ static inline void syntaxHighlightGlobal(string_list *list){
 }
 
 static inline void syntaxHighlight(string_list *list){
-    ListForeachStringEx(list, MAX_VAL(EC.Cursor.Y - ROW_OVERHIGHLIGHT_COUNT, 0), GlobalConsoleInfo.Rows + ROW_OVERHIGHLIGHT_COUNT, SyntaxHighlightStringU32);
-    ListForeachStringEx(list, EC.Offset.Y, GlobalConsoleInfo.Rows, SyntaxHighlightStringKeywordU32);
+    const i32 offset = GlobalConsoleInfo.Cols*2;
+    const u32 offsetFromStart = MAX_VAL(0, EC.Cursor.X - offset);
+    const u32 length = offset*2;
+
+    postEditorMessage(messageDurationDefault, "%d %u %u", offset, offsetFromStart, length);
+    ListForeachStringEx(list, MAX_VAL(EC.Cursor.Y - ROW_OVERHIGHLIGHT_COUNT, 0), 
+    GlobalConsoleInfo.Rows + ROW_OVERHIGHLIGHT_COUNT, 
+    offsetFromStart, length,
+    SyntaxHighlightStringU32);
+
+    ListForeachStringEx(list, EC.Offset.Y, GlobalConsoleInfo.Rows, 
+    offsetFromStart, length,
+    SyntaxHighlightStringKeywordU32);
 }
 
 static inline void resetSyntaxHighlight(string_list *list){
@@ -37,7 +49,7 @@ static inline void resetSyntaxHighlight(string_list *list){
 static inline void insertCharAtPosList(string_list *List, wchar32 ci, int Row, int Col){
     assert(List->type == LIST_TYPE_UTF32);
     string_u32 *RowString = (string_u32*)GetStringAtIndex(List, Row);
-    InsertCharAtPosU32(RowString, ci, Col, TEST_FLAG_GLOBAL(GLOBAL_FLAG_INSERT));
+    InsertCharAtPosU32(RowString, ci, Col, !TEST_FLAG_GLOBAL(GLOBAL_FLAG_INSERT));
 }
 
 static inline void deleteCharFromPosList(string_list *List, int Row, int Col){
@@ -434,6 +446,11 @@ static inline bool32 switchEditorState(u8 ind){
     SET_EDITOR_ID(ind);
 
     return true;
+}
+
+static inline bool32 switchEditorStateRestricted(u8 ind){
+    if(ind > EDITOR_STATE_COUNT - 1) return false;
+    return switchEditorState(ind);
 }
 
 static inline void updateStatus(){

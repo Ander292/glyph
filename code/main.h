@@ -10,8 +10,8 @@
  */
 
 #include <time.h>
-#include "string/string_buffer.h"
-#include "string/string_list.h"
+#include "string/buffer.h"
+#include "string/list.h"
 
 typedef struct editor_message{
     char Data[256];
@@ -26,7 +26,7 @@ typedef struct editor_message{
 #define DEFAULT_CURSOR_MAXIMUM_X INT_MAX
 #define DEFAULT_CURSOR_MAXIMUM_Y INT_MAX
 
-#define EDITOR_STATE_COUNT 32
+#define EDITOR_STATE_COUNT 33
 
 typedef struct editor_state{
     u32 Flags;

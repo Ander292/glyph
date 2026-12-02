@@ -112,7 +112,6 @@ static void executeCommand(command_type ct){
             if(result){
                 char *endPtr;
                 i32 val = strtoul(result->data, &endPtr, 0);
-                StringFreeHeap(result);
                 
                 if(*endPtr != 0){
                     postEditorMessage(messageDurationDefault, "Invalid input: Not a number");
@@ -138,6 +137,8 @@ static void executeCommand(command_type ct){
             }else{
                 postEditorMessage(messageDurationDefault, "Canceled");
             }
+
+            StringFreeHeap(result);
         }break;
         case COMMAND_FIND: { // Search
             SEARCH_REPEAT:
@@ -405,13 +406,13 @@ static void executeCommand(command_type ct){
         case COMMAND_NEXT_BUFFER: {
             u8 contextIndex = GET_EDITOR_ID();
 
-            switchEditorState((contextIndex + 1U) % EDITOR_STATE_COUNT);
+            switchEditorState((contextIndex + 1U) % (EDITOR_STATE_COUNT - 1));
         }break;
         case COMMAND_PREV_BUFFER: {
             u8 currentIndex = GET_EDITOR_ID();
             currentIndex -= 1U;
             
-            if(currentIndex > EDITOR_STATE_COUNT) currentIndex = EDITOR_STATE_COUNT - 1;
+            if(currentIndex > EDITOR_STATE_COUNT - 1) currentIndex = EDITOR_STATE_COUNT - 2;
             switchEditorState(currentIndex);
         }break;
 

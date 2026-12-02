@@ -163,9 +163,9 @@ void PrintBufferU32(string_u32 *str);
 void ConcatStringsU32(string_u32 *dest, const string_u32 *src);
 void ConcatStringsExU32(string_u32 *dest, const string_u32 *src, u32 startOffset, u32 endOffset);
 
-i32 ResetHighlightU32(string *strr, i32 unused);
-i32 SyntaxHighlightStringU32(string *strr, i32 flags);
-i32 SyntaxHighlightStringKeywordU32(string *strr, i32 flags);
+i32 ResetHighlightU32(string *strr, i32 unused, u32 unused2, u32 unused3);
+i32 SyntaxHighlightStringU32(string *strr, i32 flags, u32 offsetStart, u32 len);
+i32 SyntaxHighlightStringKeywordU32(string *strr, i32 flags, u32 offsetStart, u32 len);
 i32 SyntaxForceU32(string *strr, i32 offset, token_type tokenId, i32 len);
 
 #define SYNTAX_MULTILINE_COMMENT 0x1

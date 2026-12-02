@@ -8,9 +8,7 @@
 #define MIN_VAL(a, b) (a < b ? a : b)
 #define MAX_VAL(a, b) (a > b ? a : b)
 
-#define OUT
-#define IN
-#define VALUE_RESULT
+#define ARRAY_COUNT(arr) (sizeof(arr) / sizeof(*arr))
 
 #define true 1
 #define false 0

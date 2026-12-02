@@ -3,7 +3,7 @@
 #include "escape.h"
 #include "syntax_types.h"
 
-#include "string/string_buffer.h"
+#include "string/buffer.h"
 
 const char *const token_escape[] = {
     [TOKEN_NEUTRAL] = ESC_RESET_TEXT_ATTRIBUTES,
@@ -18,14 +18,14 @@ const char *const token_escape[] = {
     [TOKEN_SCREAM] = ESC_TEXT_COLOR_RED_BRIGHT,
     [TOKEN_SEARCH_HIGHTLIGHT] = ESC_BACKGROUND_COLOR_WHITE_BRIGHT
 };
-const u32 token_escape_len = sizeof(token_escape) / sizeof(char*);
+const u32 token_escape_len = ARRAY_COUNT(token_escape);
 
 const int keyword_token[] = {
     [KTYPE_PREPROCESOR] = TOKEN_PREPROCESSOR,
     [KTYPE_BASIC_SYNTAX] = TOKEN_KEYWORD_1,
     [KTYPE_STORAGE] = TOKEN_KEYWORD_2
 };
-const u32 keyword_token_count = sizeof(keyword_token) / sizeof(char*);
+const u32 keyword_token_count = ARRAY_COUNT(keyword_token);
 
 static const keyword keyword_syntax_c[] = {
     // PREPROCESSOR
@@ -100,7 +100,7 @@ static const keyword keyword_syntax_c[] = {
 
 const syntax syntax_c = {
     .keywords = keyword_syntax_c,
-    .keywordCount = sizeof(keyword_syntax_c) / sizeof(keyword)
+    .keywordCount = ARRAY_COUNT(keyword_syntax_c)
 };
 
 const syntax *selectedSyntax = &syntax_c;

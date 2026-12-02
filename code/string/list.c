@@ -1,4 +1,4 @@
-#include "string_list.h"
+#include "string/list.h"
 #include "system/io.h"
 #include <stdlib.h>
 
@@ -184,15 +184,15 @@ string_list CreateListWithRows(u32 initRowCount, list_type type){
 void ListForeachString(string_list *list, list_lambda *funct){
     i32 retVal = 0;
     for(list_node *p = list->head; p != NULL; p = p->next){
-        retVal = funct(p->str, retVal);
+        retVal = funct(p->str, retVal, 0, 0);
     }
 }
 
-void ListForeachStringEx(string_list *list, u32 startIndex, u32 maxLen, list_lambda *funct){
+void ListForeachStringEx(string_list *list, u32 startIndexY, u32 maxLenY, u32 startIndexX, u32 maxLenX, list_lambda *funct){
     i32 retVal = 0;
-    list_node *p = getNodeAtIndex(list, startIndex);
-    for(int i = 0; i < maxLen && p != NULL; p = p->next){
-        retVal = funct(p->str, retVal);
+    list_node *p = getNodeAtIndex(list, startIndexY);
+    for(int i = 0; i < maxLenY && p != NULL; p = p->next){
+        retVal = funct(p->str, retVal, startIndexX, maxLenX);
     }
 }
 
