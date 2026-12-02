@@ -198,7 +198,7 @@ void ListForeachString(string_list *list, list_lambda *funct){
 void ListForeachStringEx(string_list *list, u32 startIndexY, u32 maxLenY, u32 startIndexX, u32 maxLenX, list_lambda *funct){
     i32 retVal = 0;
     list_node *p = getNodeAtIndex(list, startIndexY);
-    for(int i = 0; i < maxLenY && p != NULL; p = p->next){
+    for(int i = 0; i < maxLenY && p != NULL; p = p->next, i++){
         retVal = funct(p->str, retVal, startIndexX, maxLenX);
     }
 }

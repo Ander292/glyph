@@ -379,6 +379,55 @@ size_t StrlenU32(const char32_t *s){
   return len;
 }
 
+char32_t *StrstrExU32(const char32_t *haystack, const char32_t *needle, u32 limit){
+    register char32_t b, c;
+
+    if((b = *needle) != U'\0'){
+        haystack--;
+        do{
+	        if((c = *++haystack) == U'\0' || (--limit) == 0) goto ret0;
+        }while(c != b);
+
+        if(!(c = *++needle)) goto foundneedle;
+        ++needle;
+        goto jin;
+
+        for(;;){
+            register char32_t a;
+            register const char32_t *rhaystack, *rneedle;
+
+	        do{
+	            if(!(a = *++haystack)) goto ret0;
+	            if(a == b) break;
+	            if((a = *++haystack) == U'\0') goto ret0;
+                shloop:
+	        }while(a != b);
+
+            jin:	  
+            if(!(a = *++haystack))
+            goto ret0;
+
+            if(a != c) goto shloop;
+
+	        if(*(rhaystack = haystack-- + 1) == (a = *(rneedle = needle)))
+	        do{
+		        if(a == U'\0') goto foundneedle;
+		        if(*++rhaystack != (a = *++needle)) break;
+		        if(a == U'\0') goto foundneedle;
+	        }while(*++rhaystack == (a = *++needle));
+
+	        needle = rneedle;
+
+	        if(a == U'\0')break;
+	    }
+    }
+
+foundneedle:
+    return (char32_t*)haystack;
+ret0:
+    return NULL;
+}
+
 char32_t *StrstrU32(const char32_t *haystack, const char32_t *needle){
     register char32_t b, c;
 

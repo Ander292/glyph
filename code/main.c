@@ -29,17 +29,16 @@ static inline void syntaxHighlightGlobal(string_list *list){
 }
 
 static inline void syntaxHighlight(string_list *list){
-    const i32 offset = GlobalConsoleInfo.Cols*2;
+    const i32 offset = GlobalConsoleInfo.Cols * 3;
     const u32 offsetFromStart = MAX_VAL(0, EC.Cursor.X - offset);
     const u32 length = offset*2;
 
-    postEditorMessage(messageDurationDefault, "%d %u %u", offset, offsetFromStart, length);
     ListForeachStringEx(list, MAX_VAL(EC.Cursor.Y - ROW_OVERHIGHLIGHT_COUNT, 0), 
-    GlobalConsoleInfo.Rows + ROW_OVERHIGHLIGHT_COUNT, 
+    GlobalConsoleInfo.Rows + ROW_OVERHIGHLIGHT_COUNT,
     offsetFromStart, length,
     SyntaxHighlightStringU32);
 
-    ListForeachStringEx(list, EC.Offset.Y, GlobalConsoleInfo.Rows, 
+    ListForeachStringEx(list, EC.Offset.Y, GlobalConsoleInfo.Rows,
     offsetFromStart, length,
     SyntaxHighlightStringKeywordU32);
 }

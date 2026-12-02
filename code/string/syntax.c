@@ -14,8 +14,12 @@ i32 SyntaxHighlightStringU32(string *strr, i32 flags, u32 offsetStart, u32 len){
     //resetHighlight(str, flags);
     string_u32 *str = (string_u32*)strr;
 
-    if(len == 0 || len > str->len) len = str->len;
-    len = len - offsetStart;
+    if(len > str->len) {
+        len = str->len - offsetStart;
+    }
+    if(len == 0){
+        return 0;
+    }
 
     // TODO: Merge all the int8s into one variable.
     i8 inComment = flags & SYNTAX_MULTILINE_COMMENT;
@@ -33,8 +37,9 @@ i32 SyntaxHighlightStringU32(string *strr, i32 flags, u32 offsetStart, u32 len){
 
     
 
-    for(i32 i = 0; i < len; i++){
-        wchar32 ci = GetCharAtPosU32(str, i + offsetStart);
+    for(i32 j = 0; j < len; j++){
+        i32 i = j + offsetStart;
+        wchar32 ci = GetCharAtPosU32(str, i);
         /* The first check to see if its a comment */
         isNum = 0;
         switch(ci){
@@ -168,18 +173,21 @@ i32 SyntaxHighlightStringKeywordU32(string *strr, i32 flags, u32 offsetStart, u3
     string_u32 *str = (string_u32*)strr;
     NullTerminateStringU32(str);
 
-    if(len == 0 || len > str->len) len = str->len;
-    len = len - offsetStart;
+    if(len == 0) return 0;
+
+    if(len > str->len) {
+        len = str->len - offsetStart;
+    }
 
     /* Keyword highlighting */
     for(u32 j = 0; j < selectedSyntax->keywordCount; j++){
         const keyword *kw = selectedSyntax->keywords + j;
         i32 keyLen = StrlenU32(kw->str);
 
-        char32_t *haystack = (char32_t*)str->data;
+        char32_t *haystack = (char32_t*)str->data + offsetStart;
         char32_t *needle;
         do{
-            needle = StrstrU32(haystack, kw->str);
+            needle = StrstrExU32(haystack, kw->str, len);
             if(needle == NULL) break;
 
             if( ((needle == (char32_t*)str->data) || sepOrPar(needle[-1])) && sepOrPar(needle[keyLen]) ){
