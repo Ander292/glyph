@@ -32,16 +32,16 @@ void ListAppendEnd(string_list *list, string *str){
 
 
 // TODO: Optimize to go from the closest end
-static inline list_node *getNodeAtIndex(string_list *list, u32 index){
-    if(index < 0 || index >= list->size) return NULL;
+static inline list_node *getNodeAtIndex(string_list *list, i32 index){
+    if(index >= list->size) return NULL;
 
     list_node *q = NULL;
-    if(index < list->size/2){
+    if(index <= list->size/2){
         q = list->head;
-        for(u32 i = 0; (i < index) && (q != NULL); q = q->next, i++);
+        for(i32 i = 0; (i < index) && (q != NULL); q = q->next, i++);
     }else{
-        q = list->tail;
-        for(u32 i = list->size-1; (i > index) && (q != NULL); q = q->prev, i--);
+       q = list->tail;
+       for(i32 i = list->size-1; (i > index) && (q != NULL); q = q->prev, i--);
     }
 
     if(q == NULL) Die("(getNodeAtIndex) q was NULL");
@@ -77,7 +77,6 @@ void ListInsertAtPossition(string_list *list, string *str, u32 index){
         ListAppendEnd(list, str);
     }
     else{
-        list->size++;
         // list_node *q = list->head;
         // for(u32 i = 0;(i < index); q = q->next, i++);
 
@@ -95,6 +94,8 @@ void ListInsertAtPossition(string_list *list, string *str, u32 index){
             p->next = q;
             q->prev = p;
         }
+
+        list->size++;
     }
 }
 

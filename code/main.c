@@ -578,6 +578,18 @@ static string_a *editorPromtHeader(char *promt){
 
 #include "command.c"
 
+
+static void list_check(string_list *l) {
+    u32 n = 0;
+    for (list_node *x = l->head; x; x = x->next) {
+        if (x->next && x->next->prev != x) Die("next/prev asymmetry");
+        n++;
+    }
+    if (n != l->size) Die("size mismatch: field=%u actual=%u", l->size, n);
+    if (l->head && l->head->prev) Die("head->prev != NULL");
+    if (l->tail && l->tail->next) Die("tail->next != NULL");
+}
+
 int main(int argc, char *argv[], char *envp[]){
     term_PrepareConsole();
     GlobalWriteBuffer = StringCreateA(4096);
@@ -619,6 +631,8 @@ int main(int argc, char *argv[], char *envp[]){
             editorRefreshScreen();
             CLEAR_FLAG_LOCAL(FLAG_RENDER);
         }
+
+        list_check(&EC.List);
 
         read_result r = io_ReadConsoleInput();
         if(r.bytes[0] != 0){
