@@ -153,8 +153,27 @@ static int editorSave(char *path, string_list *src){
     //string_a Final = StringCreateA(1024); // TODO: Is this possible
     ClearBuffer(&GlobalWriteBuffer);
 
-    u32 SizeCount = 0;
+    i32 SizeCount = 0;
+    i32 rowsPerPercent = ROWS_TO_SAVE->size / 100;
+    i32 percent = 0;
+
+    if(rowsPerPercent > 1){
+        setCursorPossition(0, 0);
+        PrintA(ESC_CLEAR_LINE "Saving file: ");
+        PrintA(ESC_HIDE_CURSOR);
+    }
+
     for(i32 i = 0; i < ROWS_TO_SAVE->size; i++){
+        if(rowsPerPercent > 1 && i % rowsPerPercent == 0){
+            percent = i / rowsPerPercent;
+            for(i32 j = 0; j < percent / 4 - 1; j++) PrintA(ESC_MOVE_CURSOR_LEFT);
+            PrintA(ESC_BACKGROUND_COLOR_GREEN_BRIGHT);
+            for(i32 j = 0; j < percent / 4; j++){
+                PrintA(" ");
+            }
+            PrintA(ESC_RESET_BACKGROUND_ATTRIBUTES);
+        }
+
         string_u32 *row = (string_u32*)GetStringAtIndex(ROWS_TO_SAVE, i);
         // SizeCount += row->byteLen;
         // stringAppendEnd(&Final, row->data, row->byteLen);
@@ -178,6 +197,7 @@ static int editorSave(char *path, string_list *src){
         }
     }
 
+    PrintA(ESC_SHOW_CURSOR);
     int64 Result = io_FileWrite(path, GlobalWriteBuffer.data, GlobalWriteBuffer.len);
     
     if(Result != SizeCount){
@@ -201,21 +221,16 @@ static void stringIntoInput(string_list *dest, const char *str, int64 len){
     i32 wasRdonly = TEST_FLAG_LOCAL(FLAG_RDONLY);
     CLEAR_FLAG_LOCAL(FLAG_RDONLY);
 
-    i32 lenPerPercent = len / 100;
+    i32 lenPerPercent = len / (GlobalConsoleInfo.Cols / 4);
     i32 percent = 0;
     
     list_node *currentNode = EC.List.head;
     u32 currentRow = 0;
 
     for(i32 i = 0; i < inputString->len; i++){
-        if(lenPerPercent > 0 && i % lenPerPercent == 0){
-            percent = i / lenPerPercent;
-            PrintA("\r");
-//            PrintA(ESC_CLEAR_LINE);
+        if(lenPerPercent > 1 && i % lenPerPercent == 0){
             PrintA(ESC_BACKGROUND_COLOR_GREEN_BRIGHT);
-            for(i32 j = 0; j < percent / 4; j++){
-                PrintA(" ");
-            }
+            PrintA(" ");
             PrintA(ESC_RESET_BACKGROUND_ATTRIBUTES);
         }
         wchar32 c = GetCharAtPosU32(inputString, i);
@@ -280,7 +295,7 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
         return 1;
     }
 
-    io_PrintOutputFormated("\rTranslating\n", fileSize);
+    io_PrintOutputFormated("\rTranslating: ", fileSize);
 
     if(Feedback != fileSize) 
         postEditorMessage(messageDurationDefault, "Possible load error (Exp: %u | Rec: %u)", fileSize, Feedback);
