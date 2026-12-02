@@ -1,178 +1,109 @@
 #include "res.h"
 #include "command_types.h"
 #include "escape.h"
+#include "syntax_types.h"
+
+#include "string/string_buffer.h"
 
 const char *const token_escape[] = {
-    ESC_RESET_TEXT_ATTRIBUTES,
-    ESC_TEXT_COLOR_BLUE,
-    ESC_TEXT_COLOR_MAGENTA,
-    ESC_TEXT_COLOR_YELLOW_BRIGHT,
-    ESC_TEXT_COLOR_GREEN_BRIGHT,
-    ESC_TEXT_COLOR_GREEN,
-    ESC_TEXT_COLOR_CYAN,
-    ESC_TEXT_COLOR_MAGENTA_BRIGHT,
-    ESC_BACKGROUND_COLOR_GREEN_BRIGHT,
-    ESC_TEXT_COLOR_RED_BRIGHT,
-    ESC_BACKGROUND_COLOR_WHITE_BRIGHT,
+    [TOKEN_NEUTRAL] = ESC_RESET_TEXT_ATTRIBUTES,
+    [TOKEN_NUMBER] = ESC_TEXT_COLOR_BLUE,
+    [TOKEN_PREPROCESSOR] = ESC_TEXT_COLOR_MAGENTA,
+    [TOKEN_STRING] = ESC_TEXT_COLOR_YELLOW_BRIGHT,
+    [TOKEN_COMMENT] = ESC_TEXT_COLOR_GREEN_BRIGHT,
+    [TOKEN_KEYWORD_1] = ESC_TEXT_COLOR_GREEN,
+    [TOKEN_KEYWORD_2] = ESC_TEXT_COLOR_CYAN,
+    [TOKEN_PARENTHESES] = ESC_TEXT_COLOR_MAGENTA_BRIGHT,
+    [TOKEN_TRAILING_WHITE] = ESC_BACKGROUND_COLOR_GREEN_BRIGHT,
+    [TOKEN_SCREAM] = ESC_TEXT_COLOR_RED_BRIGHT,
+    [TOKEN_SEARCH_HIGHTLIGHT] = ESC_BACKGROUND_COLOR_WHITE_BRIGHT
 };
 const u32 token_escape_len = sizeof(token_escape) / sizeof(char*);
 
-const char *const keyword1_a[] = {
-    "while",
-    "for",
-    "if",
-    "else",
-    "switch",
-    "case",
-    "default",
-    "return",
-    "break",
-    "continue"
+const int keyword_token[] = {
+    [KTYPE_PREPROCESOR] = TOKEN_PREPROCESSOR,
+    [KTYPE_BASIC_SYNTAX] = TOKEN_KEYWORD_1,
+    [KTYPE_STORAGE] = TOKEN_KEYWORD_2
 };
-const u32 keyword1_a_count = sizeof(keyword1_a) / sizeof(char*);
+const u32 keyword_token_count = sizeof(keyword_token) / sizeof(char*);
 
-const char *const keyword2_a[] = {
-    "int",
-    "short",
-    "char",
-    "long",
-    "unsigned",
-    "signed",
-    "static",
-    "void",
-    "float",
-    "double",
-    "inline",
-    "auto",
-    "const",
-
-    "int8",
-    "int16",
-    "int32",
-    "int64",
-    "uint8",
-    "uint16",
-    "uint32",
-    "uint64",
-
-    "int8_t",
-    "int16_t",
-    "int32_t",
-    "int64_t",
-    "uint8_t",
-    "uint16_t",
-    "uint32_t",
-    "uint64_t",
-    "size_t",
-
-    "i8",
-    "i16",
-    "i32",
-    "i64",
-    "u8",
-    "u16",
-    "u32",
-    "u64"
-};
-
-const u32 keyword2_a_count = sizeof(keyword2_a) / sizeof(char*);
-
-const char *const preprocesorKeyword_a[] = {
-    "#define",
-    "#include",
-    "#undef",
-    "#if",
-    "#ifdef",
-    "#ifndef",
-    "#else",
-    "#elif",
-    "#region",
-    "#endregion",
-    "#pragma",
-    "#endif",
-    "#warning",
-    "#error"
-};
-
-const u32 preprocesorKeyword_a_count = sizeof(preprocesorKeyword_a) / sizeof(char*);
-
-const char32_t *const keyword1_u32[] = {
-    U"while",
-    U"for",
-    U"if",
-    U"else",
-    U"switch",
-    U"case",
-    U"default",
-    U"return",
-    U"break",
-    U"continue"
+static const keyword keyword_syntax_c[] = {
+    // PREPROCESSOR
+        {U"#define", KTYPE_PREPROCESOR},
+        {U"#include", KTYPE_PREPROCESOR},
+        {U"#undef", KTYPE_PREPROCESOR},
+        {U"#if", KTYPE_PREPROCESOR},
+        {U"#ifdef", KTYPE_PREPROCESOR},
+        {U"#ifndef", KTYPE_PREPROCESOR},
+        {U"#else", KTYPE_PREPROCESOR},
+        {U"#elif", KTYPE_PREPROCESOR},
+        {U"#region", KTYPE_PREPROCESOR},
+        {U"#endregion", KTYPE_PREPROCESOR},
+        {U"#pragma", KTYPE_PREPROCESOR},
+        {U"#endif", KTYPE_PREPROCESOR},
+        {U"#warning", KTYPE_PREPROCESOR},
+        {U"#error", KTYPE_PREPROCESOR},
+        // BASIC SYNTAX
+        {U"while", KTYPE_BASIC_SYNTAX},
+        {U"for", KTYPE_BASIC_SYNTAX},
+        {U"if", KTYPE_BASIC_SYNTAX},
+        {U"else", KTYPE_BASIC_SYNTAX},
+        {U"switch", KTYPE_BASIC_SYNTAX},
+        {U"case", KTYPE_BASIC_SYNTAX},
+        {U"default", KTYPE_BASIC_SYNTAX},
+        {U"return", KTYPE_BASIC_SYNTAX},
+        {U"break", KTYPE_BASIC_SYNTAX},
+        {U"continue", KTYPE_BASIC_SYNTAX},
+        {U"struct", KTYPE_BASIC_SYNTAX},
+        {U"class", KTYPE_BASIC_SYNTAX},
+        // STORAGE
+        {U"int", KTYPE_STORAGE},
+        {U"short", KTYPE_STORAGE},
+        {U"char", KTYPE_STORAGE},
+        {U"long", KTYPE_STORAGE},
+        {U"unsigned", KTYPE_STORAGE},
+        {U"signed", KTYPE_STORAGE},
+        {U"static", KTYPE_STORAGE},
+        {U"void", KTYPE_STORAGE},
+        {U"float", KTYPE_STORAGE},
+        {U"double", KTYPE_STORAGE},
+        {U"inline", KTYPE_STORAGE},
+        {U"auto", KTYPE_STORAGE},
+        {U"const", KTYPE_STORAGE},
+        {U"int8", KTYPE_STORAGE},
+        {U"int16", KTYPE_STORAGE},
+        {U"int32", KTYPE_STORAGE},
+        {U"int64", KTYPE_STORAGE},
+        {U"uint8", KTYPE_STORAGE},
+        {U"uint16", KTYPE_STORAGE},
+        {U"uint32", KTYPE_STORAGE},
+        {U"uint64", KTYPE_STORAGE},
+        {U"int8_t", KTYPE_STORAGE},
+        {U"int16_t", KTYPE_STORAGE},
+        {U"int32_t", KTYPE_STORAGE},
+        {U"int64_t", KTYPE_STORAGE},
+        {U"uint8_t", KTYPE_STORAGE},
+        {U"uint16_t", KTYPE_STORAGE},
+        {U"uint32_t", KTYPE_STORAGE},
+        {U"uint64_t", KTYPE_STORAGE},
+        {U"size_t", KTYPE_STORAGE},
+        {U"ssize_t", KTYPE_STORAGE},
+        {U"i8", KTYPE_STORAGE},
+        {U"i16", KTYPE_STORAGE},
+        {U"i32", KTYPE_STORAGE},
+        {U"i64", KTYPE_STORAGE},
+        {U"u8", KTYPE_STORAGE},
+        {U"u16", KTYPE_STORAGE},
+        {U"u32", KTYPE_STORAGE},
+        {U"u64", KTYPE_STORAGE}
 };
 
-const u32 keyword1_u32_count = sizeof(keyword1_u32) / sizeof(char32_t*);
-
-const char32_t *const keyword2_u32[] = {
-    U"int",
-    U"short",
-    U"char",
-    U"long",
-    U"unsigned",
-    U"signed",
-    U"static",
-    U"void",
-    U"float",
-    U"double",
-    U"inline",
-    U"auto",
-    U"const",
-
-    U"int8",
-    U"int16",
-    U"int32",
-    U"int64",
-    U"uint8",
-    U"uint16",
-    U"uint32",
-    U"uint64",
-
-    U"int8_t",
-    U"int16_t",
-    U"int32_t",
-    U"int64_t",
-    U"uint8_t",
-    U"uint16_t",
-    U"uint32_t",
-    U"uint64_t",
-    U"size_t",
-
-    U"i8",
-    U"i16",
-    U"i32",
-    U"i64",
-    U"u8",
-    U"u16",
-    U"u32",
-    U"u64"
+const syntax syntax_c = {
+    .keywords = keyword_syntax_c,
+    .keywordCount = sizeof(keyword_syntax_c) / sizeof(keyword)
 };
-const u32 keyword2_u32_count = sizeof(keyword2_u32) / sizeof(char32_t*);
 
-const char32_t *const preprocesorKeyword_u32[] = {
-    U"#define",
-    U"#include",
-    U"#undef",
-    U"#if",
-    U"#ifdef",
-    U"#ifndef",
-    U"#else",
-    U"#elif",
-    U"#region",
-    U"#endregion",
-    U"#pragma",
-    U"#endif",
-    U"#warning",
-    U"#error"
-};
-const u32 preprocesorKeyword_u32_count = sizeof(preprocesorKeyword_u32) / sizeof(char32_t*);
+const syntax *selectedSyntax = &syntax_c;
 
 
 const char *const Formats[] = {
@@ -205,7 +136,6 @@ const char const helpFull[] =
 
         "\tr -> read-only mode\r\r"
 ;
-
 const u64 helpFullLength = sizeof(helpFull);
 
 const command_type const default_keybind[COUNT_OF_KEYBINDS] = {
@@ -248,8 +178,8 @@ const command_type const default_keybind[COUNT_OF_KEYBINDS] = {
     [KEY_CTRL_DOWN_ARROW] = COMMAND_OFFSET_DOWN,
     [KEY_CTRL_RIGHT_ARROW] = COMMAND_SKIP_WORD_RIGHT,
     [KEY_CTRL_LEFT_ARROW] = COMMAND_SKIP_WORD_LEFT,
-    //[KEY_ALT_UP_ARROW] = COMMAND_ALT_UP,
-    //[KEY_ALT_DOWN_ARROW] = COMMAND_ALT_DOWN,
+    [KEY_ALT_UP_ARROW] = COMMAND_MOVE_ROW_UP,
+    [KEY_ALT_DOWN_ARROW] = COMMAND_MOVE_ROW_DOWN,
     [KEY_ALT_RIGHT_ARROW] = COMMAND_NEXT_BUFFER,
     [KEY_ALT_LEFT_ARROW] = COMMAND_PREV_BUFFER
 };

@@ -2,7 +2,7 @@
 #include "system/io.h"
 #include "main.h"
 #include "res/res.h"
-
+#include "res/syntax_types.h"
 #include <stdlib.h>
 
 string_u32 StringCreateU32(u32 size){
@@ -518,53 +518,19 @@ i32 SyntaxHighlightStringKeywordU32(string *strr, i32 flags){
     NullTerminateStringU32(str);
 
     /* Keyword highlighting */
-    for(u32 j = 0; j < keyword1_u32_count; j++){
-        i32 keyLen = StrlenU32(keyword1_u32[j]);
+    for(u32 j = 0; j < selectedSyntax->keywordCount; j++){
+        const keyword *kw = selectedSyntax->keywords + j;
+        i32 keyLen = StrlenU32(kw->str);
 
         char32_t *haystack = (char32_t*)str->data;
         char32_t *needle;
         do{
-            needle = StrstrU32(haystack, keyword1_u32[j]);
+            needle = StrstrU32(haystack, kw->str);
             if(needle == NULL) break;
 
             if( ((needle == (char32_t*)str->data) || sepOrPar(needle[-1])) && sepOrPar(needle[keyLen]) ){
                 u32 tokenStartOffset = needle - (char32_t*)str->data;
-                memset(str->tokenId + tokenStartOffset, TOKEN_KEYWORD_1, keyLen);
-            }
-
-            haystack = needle + keyLen;
-        }while(true);
-    }
-
-    for(u32 j = 0; j < keyword2_u32_count; j++){
-        i32 keyLen = StrlenU32(keyword2_u32[j]);
-
-        char32_t *haystack = (char32_t*)str->data;
-        char32_t *needle;
-        do{
-            needle = StrstrU32(haystack, keyword2_u32[j]);
-            if(needle == NULL) break;
-
-            if( ((needle == (char32_t*)str->data) || sepOrPar(needle[-1])) && sepOrPar(needle[keyLen]) ){
-                u32 tokenStartOffset = needle - (char32_t*)str->data;
-                memset(str->tokenId + tokenStartOffset, TOKEN_KEYWORD_2, keyLen);
-            }
-
-            haystack = needle + keyLen;
-        }while(true);
-    }
-    for(uint32 j = 0; j < preprocesorKeyword_u32_count; j++){
-        i32 keyLen = StrlenU32(preprocesorKeyword_u32[j]);
-
-        char32_t *haystack = (char32_t*)str->data;
-        char32_t *needle;
-        do{
-            needle = StrstrU32(haystack, preprocesorKeyword_u32[j]);
-            if(needle == NULL) break;
-
-            if( ((needle == (char32_t*)str->data) || sepOrPar(needle[-1])) && sepOrPar(needle[keyLen]) ){
-                u32 tokenStartOffset = needle - (char32_t*)str->data;
-                memset(str->tokenId + tokenStartOffset, TOKEN_PREPROCESSOR, keyLen);
+                memset(str->tokenId + tokenStartOffset, keywordToTokenType(kw->type), keyLen);
             }
 
             haystack = needle + keyLen;
