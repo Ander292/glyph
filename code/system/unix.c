@@ -13,6 +13,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/ioctl.h>
+#include <select.h>
 
 static inline char readByte();
 
@@ -59,6 +60,25 @@ void term_PrepareConsole(){
     PrintA(ESC_MOVE_TO_AUX_BUFFER);
     PrintA(ESC_NOOVERFLOW);
     atexit(term_disableRawMode);
+}
+
+static inline char pollByte(){
+    fd_set readfds;
+    struct timeval timeout;
+    
+    FD_ZERO(&readfds);
+    FD_SET(STDIN_FILENO, &readfds);
+
+    timeout.tv_sec = TIMEOUT_MS / 1000;
+    timeout.tv_usec = (TIMEOUT_MS - timeout.tv_sec * 1000) * 1000;
+
+    int ready = select(STDIN_FILENO + 1, &readfds, NULL, NULL, &timeout);
+
+    if(ready > 0 && FD_ISSET(STDIN_FILENO, &readfds)){
+        return readByte();
+    }
+
+    return 0;
 }
 
 static inline char readByte(){

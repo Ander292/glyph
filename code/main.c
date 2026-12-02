@@ -405,7 +405,7 @@ static bool32 createLocalEditorState(u8 ind){
     focusedState->Flags = DEFAULT_LOCAL_FLAGS;
     focusedState->Cursor = (int_pair){0, 0};
     focusedState->Offset = (int_pair){0, 0};
-    focusedState->oldCursor = (int_pair){-1, -1};
+    //focusedState->oldCursor = (int_pair){-1, -1};
     focusedState->List = CreateListWithRows(1, LIST_TYPE_UTF32);
 }
 
@@ -511,6 +511,7 @@ static string_a *editorPromtHeader(char *promt){
                 NullTerminateStringA(strBuffer);
                 return strBuffer;
             case CTRL_KEY('q'):
+                clearEditorMessage();
                 StringFreeHeap(strBuffer);
                 return NULL;
             default:
@@ -531,7 +532,7 @@ int main(int argc, char *argv[], char *envp[]){
     E.maxCursor.Y = DEFAULT_CURSOR_MAXIMUM_Y;
 
     GlobalConsoleInfo = term_GetConsoleSystemInfo();
-    
+
     postEditorMessage(messageDurationDefault, "Ctrl+e to open help");
 
     createLocalEditorState(0);
@@ -568,11 +569,12 @@ int main(int argc, char *argv[], char *envp[]){
             if(pr.type == RESULT_TYPE_COMMAND){
                 executeCommand(translateCommandKey(pr.command));
             }else{
-                if(TEST_FLAG_LOCAL(FLAG_READONLY)) break;
+                if(!TEST_FLAG_LOCAL(FLAG_READONLY)){
+                    SET_FLAG_LOCAL(FLAG_DIRTY);
+                    insertCharAtPosList(&EC.List, pr.character, EC.Cursor.Y, EC.Cursor.X);
+                    EC.Cursor.X++;
+                }
             
-                SET_FLAG_LOCAL(FLAG_DIRTY);
-                insertCharAtPosList(&EC.List, pr.character, EC.Cursor.Y, EC.Cursor.X);
-                EC.Cursor.X++;
             }
             SET_FLAG_LOCAL(FLAG_RENDER);
             fixCursorPossition();

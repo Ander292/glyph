@@ -32,7 +32,7 @@ typedef struct editor_state{
     u32 Flags;
 
     int_pair Cursor; /* The possition of the cursor inside the internal buffer */
-    int_pair oldCursor; /* The possitions in the main buffer, saved here during altbuffer switches */
+    //int_pair oldCursor; /* The possitions in the main buffer, saved here during altbuffer switches */
     int_pair Offset;
 
     char File[FILE_PATH_LENGTH];

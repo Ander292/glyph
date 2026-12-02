@@ -188,22 +188,22 @@ const char *const EndLine[] = {
 };
 
 const char const helpFull[] =
-    "Ctrl key combinations: \r"
+    "Ctrl key combinations: \r\r"
 
         "\te -> enter/leave help\r"
         "\tq -> quit\r"
         "\to -> open new file\r"
         "\ts -> save current file\r"
-        "\tg -> goto line\r"
+        "\tg -> goto line\r\r"
 
-        "\th -> same as ctrl+backspace, delete whole word\r"
+        "\th -> same as ctrl+backspace, delete whole word\r\r"
         
         "\tt -> show header\r"
         "\tp -> toggle syntax highlighting\r"
         "\tn -> toggle numbers\r"
-        "\tu -> switch between utf16 and utf8 mode"
+        "\tu -> switch between utf16 and utf8 mode\r"
 
-        //"\tr -> read-only mode\r"
+        "\tr -> read-only mode\r\r"
 ;
 
 const u64 helpFullLength = sizeof(helpFull);

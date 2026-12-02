@@ -15,7 +15,7 @@ static void executeCommand(command_type ct){
                     if(TEST_FLAG_LOCAL(FLAG_DIRTY)){
                         SET_EDITOR_ID(BufferIndex);
 
-                        postEditorMessage(4*messageDurationDefault, "Unsaved changes (%u). Quit? (Yes, No, Save)", BufferIndex);
+                        postEditorMessage(2*messageDurationDefault, "Unsaved changes (%u). Quit? (Yes, No, Save)", BufferIndex);
                         while(1){
                             editorRefreshScreen();
                             read_result rr = io_ReadConsoleInput();
@@ -47,7 +47,22 @@ static void executeCommand(command_type ct){
             CLEAR_FLAG_GLOBAL(GLOBAL_FLAG_RUNNING);
             break;
         }
-        case COMMAND_OPEN_HELP: break; // TODO: Implement help
+        case COMMAND_OPEN_HELP: {
+            const u8 highestEditorIndex = EDITOR_STATE_COUNT-1;
+            if(GET_EDITOR_ID() == highestEditorIndex){
+                switchEditorState(0);
+            }else{
+                switchEditorState(highestEditorIndex);
+
+                FreeList(&EC.List);
+                EC.Cursor = (int_pair){0, 0};
+                EC.List = CreateListWithRows(1, LIST_TYPE_UTF32);
+                SET_FLAG_LOCAL(FLAG_READONLY);
+
+                stringIntoInput(&EC.List, helpFull, helpFullLength - 1);
+            }
+
+        }break;
         case COMMAND_SAVE: {
             editorSave(EC.File, &EC.List);
             break;

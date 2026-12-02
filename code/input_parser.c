@@ -513,7 +513,7 @@ command_type parser_ParseCommand(read_result rr){
         case CTRL_KEY('g'): return KEY_CTRL_G;
         case CTRL_KEY('f'): return KEY_CTRL_F;
         case CTRL_KEY('u'): return KEY_CTRL_U;
-        case CTRL_KEY('r'): return KEY_CTRL_U;
+        case CTRL_KEY('r'): return KEY_CTRL_R;
 
         case CTRL_KEY('w'): return KEY_CTRL_W;
         case '\b': // Backspace (or ctrl + h)
