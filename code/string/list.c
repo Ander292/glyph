@@ -30,6 +30,30 @@ void ListAppendEnd(string_list *list, string *str){
     }
 }
 
+
+// TODO: Optimize to go from the closest end
+static inline list_node *getNodeAtIndex(string_list *list, u32 index){
+    if(index < 0 || index >= list->size) return NULL;
+
+    list_node *q = NULL;
+    if(index < list->size/2){
+        q = list->head;
+        for(u32 i = 0; (i < index) && (q != NULL); q = q->next, i++);
+    }else{
+        q = list->tail;
+        for(u32 i = list->size-1; (i > index) && (q != NULL); q = q->prev, i--);
+    }
+
+    if(q == NULL) Die("(getNodeAtIndex) q was NULL");
+    return q;
+}
+
+string *GetStringAtIndex(string_list *list, u32 index){
+    list_node *node = getNodeAtIndex(list, index);
+    if(node == NULL) return NULL;
+    return node->str;
+}
+
 // TODO: Optimize to go from the closest end
 void ListInsertAtPossition(string_list *list, string *str, u32 index){
     if(index < 0) return;
@@ -54,8 +78,10 @@ void ListInsertAtPossition(string_list *list, string *str, u32 index){
     }
     else{
         list->size++;
-        list_node *q = list->head;
-        for(u32 i = 0;(i < index); q = q->next, i++);
+        // list_node *q = list->head;
+        // for(u32 i = 0;(i < index); q = q->next, i++);
+
+        list_node *q = getNodeAtIndex(list, index);
 
         list_node *temp = q->prev; // Inserting before
         if(temp == NULL){
@@ -70,25 +96,6 @@ void ListInsertAtPossition(string_list *list, string *str, u32 index){
             q->prev = p;
         }
     }
-}
-
-// TODO: Optimize to go from the closest end
-string *GetStringAtIndex(string_list *list, u32 index){
-    if(index < 0 || index >= list->size) return NULL;
-    list_node *q = list->head;
-    for(u32 i = 0;(i < index) && (q != NULL); q = q->next, i++);
-
-    if(q == NULL) Die("(getStringAtIndex) q was NULL");
-    return q->str;
-}
-
-static list_node *getNodeAtIndex(string_list *list, u32 index){
-    if(index < 0 || index >= list->size) return NULL;
-    list_node *q = list->head;
-    for(u32 i = 0;(i < index) && (q != NULL); q = q->next, i++);
-
-    if(q == NULL) Die("(getNodeAtIndex) q was NULL");
-    return q;
 }
 
 void SwapStringsForIndexes(string_list *list, u32 ind1, u32 ind2){

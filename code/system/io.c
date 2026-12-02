@@ -86,3 +86,14 @@ void Die(const char *format, ...){
     readByte();
     exit(1);
 }
+
+u32 io_PrintOutputFormated(const char *format, ...){
+    char str[4096];
+    
+    va_list args;
+    va_start(args, format);
+    u32 size = vsprintf(str, format, args);
+    va_end(args);
+
+    return io_WriteOutput(str, size);
+}

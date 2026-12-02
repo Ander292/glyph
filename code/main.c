@@ -21,6 +21,8 @@ static inline bool32 switchEditorState(u8 ind);
 static void executeCommand(command_type ct);
 static inline void messageCreate(editor_message *dest, time_t duration, const char *text, ...);
 
+static void editorRefreshScreen();
+
 static inline void syntaxHighlightGlobal(string_list *list){
     ListForeachString(list, SyntaxHighlightStringU32);
     ListForeachString(list, SyntaxHighlightStringKeywordU32);
@@ -195,10 +197,28 @@ static int editorSave(char *path, string_list *src){
 static void stringIntoInput(string_list *dest, const char *str, int64 len){
     string_u32 *inputString = BufferCreateFromStringU32(str, len);
 
+    PrintA(ESC_HIDE_CURSOR);
+
     i32 wasRdonly = TEST_FLAG_LOCAL(FLAG_RDONLY);
     CLEAR_FLAG_LOCAL(FLAG_RDONLY);
 
+    i32 lenPerPercent = len / 100;
+    i32 percent = 0;
+    
+    list_node *currentNode = EC.List.head;
+    u32 currentRow = 0;
+
     for(i32 i = 0; i < inputString->len; i++){
+        if(lenPerPercent > 0 && i % lenPerPercent == 0){
+            percent = i / lenPerPercent;
+            PrintA("\r");
+//            PrintA(ESC_CLEAR_LINE);
+            PrintA(ESC_BACKGROUND_COLOR_GREEN_BRIGHT);
+            for(i32 j = 0; j < percent / 4; j++){
+                PrintA(" ");
+            }
+            PrintA(ESC_RESET_BACKGROUND_ATTRIBUTES);
+        }
         wchar32 c = GetCharAtPosU32(inputString, i);
         u32 byteCount = charGetByteCount(c);
 
@@ -210,7 +230,17 @@ static void stringIntoInput(string_list *dest, const char *str, int64 len){
         parser_result pr = parser_ParseInput(rr);
         switch(pr.type){
             case RESULT_TYPE_CHAR:
-                insertCharAtPosList(&EC.List, pr.character, EC.Cursor.Y, EC.Cursor.X);
+                while(EC.Cursor.Y > currentRow){
+                    currentRow++;
+                    currentNode = currentNode->next;
+                }
+                while(EC.Cursor.Y < currentRow){
+                    currentRow--;
+                    currentNode = currentNode->prev;
+                }
+
+                InsertCharAtPosU32((string_u32*)currentNode->str, pr.character, EC.Cursor.X, 0);
+                //insertCharAtPosList(&EC.List, pr.character, EC.Cursor.Y, EC.Cursor.X);
                 EC.Cursor.X++;
                 break;
             case RESULT_TYPE_COMMAND:
@@ -219,6 +249,7 @@ static void stringIntoInput(string_list *dest, const char *str, int64 len){
         }
     }
 
+    PrintA(ESC_SHOW_CURSOR);
     if(wasRdonly) SET_FLAG_LOCAL(FLAG_RDONLY);
 }
 
@@ -227,12 +258,18 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
     char *path = destState->File;
     string_list *dest = &destState->List;
     
-    clearEditorMessage();
+    //clearEditorMessage();
+    setCursorPossition(0, 0);
+    PrintA(ESC_CLEAR_SCREEN);
+    io_PrintOutputFormated("Loading file " ESC_TEXT_COLOR_GREEN_BRIGHT ESC_TEXT_BOLD "%s" ESC_RESET_TEXT_ATTRIBUTES "...\n", EC.File);
+    //editorRefreshScreen();
+
     int64 fileSize = io_GetFileSize(path);
     if(fileSize <= 0) {
         postEditorMessage(2*messageDurationDefault, "FileSize error: %s : %s", path, io_GetInputOutputErrorString());
         return 1;
     }
+    io_PrintOutputFormated("Size: %lld\nReading", fileSize);
 
     char *tempBuffer = malloc(fileSize + 1);
     if(tempBuffer == NULL) Die("malloc fault (%zu)", fileSize);
@@ -243,6 +280,8 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
         postEditorMessage(2*messageDurationDefault, "fileRead error: %s : %s", path, io_GetInputOutputErrorString());
         return 1;
     }
+
+    io_PrintOutputFormated("\rTranslating\n", fileSize);
 
     if(Feedback != fileSize) 
         postEditorMessage(messageDurationDefault, "Possible load error (Exp: %u | Rec: %u)", fileSize, Feedback);
@@ -554,6 +593,8 @@ int main(int argc, char *argv[], char *envp[]){
 
     createLocalEditorState(0);
     resetKeybinds();
+
+    setCursorPossition(0, 0);
 
     if(argc > 1){
         strcpy(EC.File, argv[1]);

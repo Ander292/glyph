@@ -72,4 +72,6 @@ i64 io_GetFileSize(const char *filePath);
 i64 io_FileRead(const char *filePath, char *destBuffer, u32 maxBufferSize);
 i64 io_FileWrite(const char *destPath, char *string, u32 size);
 
+u32 io_PrintOutputFormated(const char *format, ...);
+
 #endif /* SYS_IO_H */
