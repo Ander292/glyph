@@ -53,6 +53,8 @@ static inline i32 charGetByteCount(char c){
     if((c & 0xE0) == 0xC0) return 2;
     if((c & 0xF0) == 0xE0) return 3;
     if((c & 0xF8) == 0xF0) return 4;
+
+    return 0;
 }
 
 static inline read_result createFromChar32(wchar32 c){

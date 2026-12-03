@@ -4,6 +4,7 @@
 #include <memory.h>
 
 typedef enum command_key{
+    KEY_UNMAPPED,
     KEY_CTRL_Q,
     KEY_CTRL_E,
     KEY_CTRL_S,

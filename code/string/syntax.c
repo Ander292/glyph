@@ -14,7 +14,7 @@ i32 SyntaxHighlightStringU32(string *strr, i32 flags, u32 offsetStart, u32 len){
     //resetHighlight(str, flags);
     string_u32 *str = (string_u32*)strr;
 
-    if(len > str->len) {
+    if(len + offsetStart > str->len) {
         len = str->len - offsetStart;
     }
     if(len == 0){
@@ -175,7 +175,7 @@ i32 SyntaxHighlightStringKeywordU32(string *strr, i32 flags, u32 offsetStart, u3
 
     if(len == 0) return 0;
 
-    if(len > str->len) {
+    if(len + offsetStart > str->len) {
         len = str->len - offsetStart;
     }
 
@@ -204,4 +204,5 @@ i32 SyntaxHighlightStringKeywordU32(string *strr, i32 flags, u32 offsetStart, u3
 
 i32 SyntaxForceU32(string *strr, i32 offset, token_type tokenId, i32 len){
     memset(strr->tokenId + offset, tokenId, len);
+    return 0;
 }

@@ -340,6 +340,8 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
     EC.Cursor.Y = 0;
     fixCursorPossition();
     CLEAR_FLAG_LOCAL(FLAG_DIRTY);
+    
+    return 0;
 }
 
 
@@ -472,6 +474,7 @@ static bool32 createLocalEditorState(u8 ind){
     focusedState->Offset = (int_pair){0, 0};
     //focusedState->oldCursor = (int_pair){-1, -1};
     focusedState->List = CreateListWithRows(1, LIST_TYPE_UTF32);
+    return true;
 }
 
 // IMPORTANT: Fix this, reset especially
@@ -623,7 +626,7 @@ int main(int argc, char *argv[], char *envp[]){
     setCursorPossition(0, 0);
 
     if(argc > 1){
-        strcpy(EC.File, argv[1]);
+        strncpy(EC.File, argv[1], sizeof(EC.File));
         editorLoadFile(0);
     }else{
         EC.File[0] = 0;

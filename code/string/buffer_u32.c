@@ -182,17 +182,17 @@ bool32 InsertCharAtPosU32(string_u32 *str, wchar32 c, u32 index, u32 insertionMo
 
 bool32 DeleteCharFromPosU32(string_u32 *str, u32 pos){
     if(pos > str->len) return false;
-    else{
+    else if(pos < str->len){
         char *destPos = (char*)(str->data + pos);
         char *destPosToken = str->tokenId + pos;
 
         u32 moveLen = str->len - pos - 1;
         memmove(destPos, destPos + sizeof(wchar32), moveLen * sizeof(wchar32));
-        memmove(destPosToken, destPosToken + 1, moveLen);
-        str->len--;
-
-        return true;
+        memmove(destPosToken, destPosToken + 1, moveLen);    
     }
+    
+    str->len--;
+    return true;
 }
 
 bool32 TerminateStringOnPosU32(string_u32 *str, u32 pos){
@@ -337,13 +337,17 @@ i32 CountToChar32(string_u32 *str, i32 startPos, wchar32 targetChar){
 
 void ConcatStringsU32(string_u32 *dest, const string_u32 *src){
     wchar32 *start = dest->data + dest->len;
-    
+    char *startToken = dest->tokenId + dest->len;
+
     wchar32 *from = src->data;
+    char *fromToken = src->tokenId;
+
     u32 len = src->len;
 
     while(dest->len + src->len >= dest->maxSize) doubleSizeU32(dest);
     
     memcpy(start, from, len * sizeof(u32));
+    memcpy(startToken, fromToken, len * sizeof(char));
     dest->len += len;
 }
 

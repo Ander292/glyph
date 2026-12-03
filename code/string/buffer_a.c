@@ -156,17 +156,17 @@ bool32 InsertCharAtPosA(string_a *str, char c, u32 index, u32 insertionMode){
 
 bool32 DeleteCharFromPosA(string_a *str, u32 pos){
     if(pos > str->len) return false;
-    else{
+    else if(pos > str->len){
         char *destPos = str->data + pos;
         char *destPosToken = str->tokenId + pos;
 
         u32 moveLen = str->len - pos - 1;
         memmove(destPos, destPos + 1, moveLen);
         memmove(destPosToken, destPosToken + 1, moveLen);
-        str->len--;
-
-        return true;
     }
+    
+    str->len--;
+    return true;
 }
 
 bool32 TerminateStringOnPosA(string_a *str, u32 pos){

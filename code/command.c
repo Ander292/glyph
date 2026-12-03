@@ -11,9 +11,9 @@ static void executeCommand(command_type ct){
         case COMMAND_QUIT: {
             for(u32 BufferIndex = 0; BufferIndex < EDITOR_STATE_COUNT; BufferIndex++){
                 editor_state *focusedState = &GLOBAL_STRUCT_NAME.states[BufferIndex];
+                SET_EDITOR_ID(BufferIndex);
                 if(TEST_FLAG(focusedState->Flags, FLAG_INITIALIZED)){
                     if(TEST_FLAG_LOCAL(FLAG_DIRTY)){
-                        SET_EDITOR_ID(BufferIndex);
 
                         postEditorMessage(2*messageDurationDefault, "Unsaved changes (%u). Quit? (Yes, No, Save)", BufferIndex);
                         while(1){
@@ -134,94 +134,98 @@ static void executeCommand(command_type ct){
                         postEditorMessage(messageDurationDefault, "Out of bounds: %d is negative", val);
                     }
                 }
+                StringFreeHeap(result);
             }else{
                 postEditorMessage(messageDurationDefault, "Canceled");
             }
-
-            StringFreeHeap(result);
         }break;
         case COMMAND_FIND: { // Search
             SEARCH_REPEAT:
             string_a *result = editorPromtHeader("Find:");
             
             if(result){
-                string_u32 *result32 = BufferCreateFromStringU32(result->data, result->len);
-                NullTerminateStringU32(result32);
+                if(result->maxSize > 0){
 
-                i32 matchCount = 0;
-                int_pair oldCursor = EC.Cursor;
-                do{
-                    list_node *p = EC.List.head;
-                    for(i32 i = 0; i < EC.List.size; i++, p = p->next){
-                        string_u32 *focusedStr = (string_u32 *)p->str;
-                        wchar32 *resultPtr = StrstrU32(focusedStr->data, result32->data);
-                        
-                        while(resultPtr != NULL){
-                            matchCount++;
-                            i32 xOffset = resultPtr - focusedStr->data;
-                            EC.Cursor.X = xOffset;
-                            EC.Cursor.Y = i;
-
-                            fixCursorPossition();
-                            if(TEST_FLAG_GLOBAL(GLOBAL_FLAG_SYNTAX))
-                                syntaxHighlight(&EC.List);
-                            else
-                                resetSyntaxHighlight(&EC.List);
-
-                            /* Highlighting the string */
+                    string_u32 *result32 = BufferCreateFromStringU32(result->data, result->len);
+                    NullTerminateStringU32(result32);
+    
+                    i32 matchCount = 0;
+                    int_pair oldCursor = EC.Cursor;
+                    do{
+                        list_node *p = EC.List.head;
+                        for(i32 i = 0; i < EC.List.size; i++, p = p->next){
+                            string_u32 *focusedStr = (string_u32 *)p->str;
+                            NullTerminateStringU32(focusedStr);
+                            wchar32 *resultPtr = StrstrU32(focusedStr->data, result32->data);
                             
-                            SyntaxForceU32(p->str, xOffset, TOKEN_SEARCH_HIGHTLIGHT, result32->len);
-
-                            editorRefreshScreen();
-
-                            read_result rr;
-                            do{
-                                rr = io_ReadConsoleInput();
-                            }while(rr.size == 0);
-
-                            switch(*rr.bytes){
-                                case '\r':
-                                    // Search further
-                                    resultPtr = StrstrU32(resultPtr + result32->len, result32->data);
-
-                                    if(TEST_FLAG_GLOBAL(GLOBAL_FLAG_SYNTAX)){
-                                        syntaxHighlight(&EC.List);
-                                    }else{
-                                        resetSyntaxHighlight(&EC.List);
-                                    }
-                                    
-                                    break;
-                                case 'r':
-                                    // Return to old possition
-                                    EC.Cursor = oldCursor;
-                                    ATR_FALLTROUGHT;
-                                case CTRL_KEY('f'):
-                                    StringFreeHeap(result);
-                                    goto SEARCH_REPEAT;
-                                    break;
-                                default:
-                                    // Break search
-                                    SyntaxForceU32(p->str, xOffset, TOKEN_NEUTRAL, result32->len);
-                                    resultPtr = NULL;
-                                    goto WHILE_END;
-                                    break;
+                            while(resultPtr != NULL){
+                                matchCount++;
+                                i32 xOffset = resultPtr - focusedStr->data;
+                                EC.Cursor.X = xOffset;
+                                EC.Cursor.Y = i;
+    
+                                fixCursorPossition();
+                                if(TEST_FLAG_GLOBAL(GLOBAL_FLAG_SYNTAX))
+                                    syntaxHighlight(&EC.List);
+                                else
+                                    resetSyntaxHighlight(&EC.List);
+    
+                                /* Highlighting the string */
+                                
+                                SyntaxForceU32(p->str, xOffset, TOKEN_SEARCH_HIGHTLIGHT, result32->len);
+    
+                                editorRefreshScreen();
+    
+                                read_result rr;
+                                do{
+                                    rr = io_ReadConsoleInput();
+                                }while(rr.size == 0);
+    
+                                switch(*rr.bytes){
+                                    case '\r':
+                                        // Search further
+                                        resultPtr = StrstrU32(resultPtr + result32->len, result32->data);
+    
+                                        if(TEST_FLAG_GLOBAL(GLOBAL_FLAG_SYNTAX)){
+                                            syntaxHighlight(&EC.List);
+                                        }else{
+                                            resetSyntaxHighlight(&EC.List);
+                                        }
+                                        
+                                        break;
+                                    case 'r':
+                                        // Return to old possition
+                                        EC.Cursor = oldCursor;
+                                        ATR_FALLTROUGHT;
+                                    case CTRL_KEY('f'):
+                                        StringFreeHeap(result);
+                                        goto SEARCH_REPEAT;
+                                        break;
+                                    default:
+                                        // Break search
+                                        SyntaxForceU32(p->str, xOffset, TOKEN_NEUTRAL, result32->len);
+                                        resultPtr = NULL;
+                                        goto WHILE_END;
+                                        break;
+                                }
                             }
                         }
+    
+                    }while(matchCount);
+                    WHILE_END:
+                    if(matchCount){
+                        clearEditorMessage();
+                    }else{
+                        postEditorMessage(messageDurationDefault, "No matches");
+    
+                        StringFreeHeap((string*)result32);
                     }
-
-                }while(matchCount);
-                WHILE_END:
-                if(matchCount){
-                    clearEditorMessage();
-                }else{
-                    postEditorMessage(messageDurationDefault, "No matches");
-
-                    StringFreeHeap((string*)result32);
                 }
+
+                StringFreeHeap((string*)result);
             }else{
                 postEditorMessage(messageDurationDefault, "Canceled");
             }
-            StringFreeHeap((string*)result);
         }break;
         case COMMAND_SWITCH_CHARSET: break;
         case COMMAND_TOGGLE_READONLY: TOGGLE_FLAG_LOCAL(FLAG_READONLY); break;
@@ -276,7 +280,7 @@ static void executeCommand(command_type ct){
                     string_u32 *nextRow = (string_u32*)GetStringAtIndex(&EC.List, EC.Cursor.Y + 1);
 
                     ConcatStringsU32(currentRow, nextRow);
-                    ListDeleteRow(&EC.List, EC.Cursor.Y);
+                    ListDeleteRow(&EC.List, EC.Cursor.Y+1);
                     SET_FLAG_LOCAL(FLAG_DIRTY);
                 }
 

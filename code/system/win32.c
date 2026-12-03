@@ -107,7 +107,7 @@ int GetNumberOfCharInputEvents(){
         int testVar = 67 + 68;
     }
 
-    INPUT_RECORD records[TotalEvents];
+    INPUT_RECORD *records = malloc(TotalEvents*sizeof(INPUT_RECORD));
     DWORD EventsRead = 0;
 
     if(!PeekConsoleInputA(hStdin, records, TotalEvents, &EventsRead)){
@@ -126,6 +126,7 @@ int GetNumberOfCharInputEvents(){
         }
     }
 
+    free(records);
     return CharMsgCount;
 }
 
