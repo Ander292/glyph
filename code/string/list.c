@@ -34,6 +34,7 @@ void ListAppendEnd(string_list *list, string *str){
 // TODO: Optimize to go from the closest end
 static inline list_node *getNodeAtIndex(string_list *list, i32 index){
     if(index >= list->size) return NULL;
+    if(index < 0) return NULL;
 
     list_node *q = NULL;
     if(index <= list->size/2){
@@ -58,8 +59,6 @@ string *GetStringAtIndex(string_list *list, u32 index){
 void ListInsertAtPossition(string_list *list, string *str, u32 index){
     if(index < 0) return;
     u32 oldSize = list->size;
-    list_node *p = nodeCreate();
-    p->str = str;
 
     if(index >= oldSize){
         u32 loopCount = index - oldSize;
@@ -77,8 +76,8 @@ void ListInsertAtPossition(string_list *list, string *str, u32 index){
         ListAppendEnd(list, str);
     }
     else{
-        // list_node *q = list->head;
-        // for(u32 i = 0;(i < index); q = q->next, i++);
+        list_node *p = nodeCreate();
+        p->str = str;
 
         list_node *q = getNodeAtIndex(list, index);
 

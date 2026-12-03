@@ -201,7 +201,7 @@ static int editorSave(char *path, string_list *src){
     int64 Result = io_FileWrite(path, GlobalWriteBuffer.data, GlobalWriteBuffer.len);
     
     if(Result != SizeCount){
-        postEditorMessage(messageDurationDefault, "Error saving file. E: %u, W: %u", SizeCount, Result);
+        postEditorMessage(messageDurationDefault, "Error saving file. E: %u, W: %lld", SizeCount, Result);
     }else{
         postEditorMessage(messageDurationDefault, "File properly saved (Wrote %u bytes)", Result);
         CLEAR_FLAG_LOCAL(FLAG_DIRTY);
@@ -279,7 +279,7 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
     //editorRefreshScreen();
 
     int64 fileSize = io_GetFileSize(path);
-    if(fileSize <= 0) {
+    if(fileSize < 0) {
         postEditorMessage(2*messageDurationDefault, "FileSize error: %s : %s", path, io_GetInputOutputErrorString());
         return 1;
     }
@@ -295,10 +295,10 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
         return 1;
     }
 
-    io_PrintOutputFormated("\rTranslating: ", fileSize);
+    io_PrintOutputFormated("\rTranslating: %llu", fileSize);
 
     if(Feedback != fileSize) 
-        postEditorMessage(messageDurationDefault, "Possible load error (Exp: %u | Rec: %u)", fileSize, Feedback);
+        postEditorMessage(messageDurationDefault, "Possible load error (Exp: %u | Rec: %lld)", fileSize, Feedback);
 
     FreeList(&destState->List);
     destState->List = CreateListWithRows(1, LIST_TYPE_UTF32);
@@ -414,6 +414,7 @@ static void formatHeader(string_a *buffer){
 
     i32 offsetLeft = 2;
     i32 width = GlobalConsoleInfo.Cols - offsetLeft;
+    if(width < 10) width = 10;
     char dest[2*width];
     char fileNameStr[512];
 

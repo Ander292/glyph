@@ -6,6 +6,8 @@
 #include "main.h"
 #include "system/io.h"
 
+static oldEditorIndex = 0;
+
 static void executeCommand(command_type ct){
     switch(ct){
         case COMMAND_QUIT: {
@@ -50,8 +52,9 @@ static void executeCommand(command_type ct){
         case COMMAND_OPEN_HELP: {
             const u8 highestEditorIndex = EDITOR_STATE_COUNT-1;
             if(GET_EDITOR_ID() == highestEditorIndex){
-                switchEditorState(0);
+                switchEditorState(oldEditorIndex);
             }else{
+                oldEditorIndex = GET_EDITOR_ID();
                 switchEditorState(highestEditorIndex);
 
                 FreeList(&EC.List);
@@ -68,7 +71,7 @@ static void executeCommand(command_type ct){
             break;
         }break;
         case COMMAND_LOAD: { // File open
-            if(TEST_FLAG_LOCAL(FLAG_DIRTY) && EC.File[0] != 0){
+            if(TEST_FLAG_LOCAL(FLAG_DIRTY)){
                 postEditorMessage(4*messageDurationDefault, "Unsaved changes (%u). Proceed? (Yes, No, Save)", GET_EDITOR_ID());
                 while(1){
                     editorRefreshScreen();
@@ -217,9 +220,8 @@ static void executeCommand(command_type ct){
                         clearEditorMessage();
                     }else{
                         postEditorMessage(messageDurationDefault, "No matches");
-    
-                        StringFreeHeap((string*)result32);
                     }
+                    StringFreeHeap((string*)result32);
                 }
 
                 StringFreeHeap((string*)result);
@@ -397,12 +399,14 @@ static void executeCommand(command_type ct){
 
         case COMMAND_MOVE_ROW_UP: {
             if(EC.Cursor.Y > 0 && EC.List.size > 1){
+                SET_FLAG_LOCAL(FLAG_DIRTY);
                 SwapStringsForIndexes(&EC.List, EC.Cursor.Y, EC.Cursor.Y - 1);
                 EC.Cursor.Y--;
             }
         }break;
         case COMMAND_MOVE_ROW_DOWN: {
             if(EC.Cursor.Y + 1 < EC.List.size && EC.List.size > 1){
+                SET_FLAG_LOCAL(FLAG_DIRTY);
                 SwapStringsForIndexes(&EC.List, EC.Cursor.Y, EC.Cursor.Y + 1);
                 EC.Cursor.Y++;
             }

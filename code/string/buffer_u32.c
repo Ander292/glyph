@@ -190,7 +190,7 @@ bool32 DeleteCharFromPosU32(string_u32 *str, u32 pos){
         memmove(destPos, destPos + sizeof(wchar32), moveLen * sizeof(wchar32));
         memmove(destPosToken, destPosToken + 1, moveLen);    
     }
-    
+
     str->len--;
     return true;
 }
@@ -214,7 +214,7 @@ string_u32 *CreateCopyU32(string_u32 *str, u32 startOffset, u32 endOffset){
     char *startPosToken = str->tokenId + startOffset;
     u32 len = str->len - startOffset - endOffset;
 
-    memcpy(result->data, startPosData, len);
+    memcpy(result->data, startPosData, len * sizeof(wchar32));
     memcpy(result->tokenId, startPosToken, len);
     result->len = len;
     

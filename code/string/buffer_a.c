@@ -164,7 +164,7 @@ bool32 DeleteCharFromPosA(string_a *str, u32 pos){
         memmove(destPos, destPos + 1, moveLen);
         memmove(destPosToken, destPosToken + 1, moveLen);
     }
-    
+
     str->len--;
     return true;
 }

@@ -57,9 +57,13 @@ console_info term_GetConsoleSystemInfo(){
     console_info Result;
     CONSOLE_SCREEN_BUFFER_INFO si;
     GetConsoleScreenBufferInfo(hStdout, &si);
+#if 0
     Result.Rows = si.dwSize.Y;
     Result.Cols = si.dwSize.X;
-
+#else
+    Result.Rows = si.srWindow.Bottom - si.srWindow.Top;
+    Result.Cols = si.srWindow.Right - si.srWindow.Left;
+#endif
     Result.CurrentTime = time(NULL);
     return Result;
 }
