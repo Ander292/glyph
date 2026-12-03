@@ -131,7 +131,7 @@ i32 SyntaxHighlightStringU32(string *strr, i32 flags, u32 offsetStart, u32 len){
         }
     
 
-        if(str->tokenId[i] != TOKEN_SEARCH_HIGHTLIGHT){
+        if(str->tokenId[i] != TOKEN_SEARCH_HIGHLIGHT){
             if(inString || oldInString){
                 str->tokenId[i] = TOKEN_STRING;
             }else if(inComment || oldInComment){

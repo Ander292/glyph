@@ -42,7 +42,7 @@ typedef enum token_type{
     TOKEN_PARENTHESES,
     TOKEN_TRAILING_WHITE,
     TOKEN_SCREAM,
-    TOKEN_SEARCH_HIGHTLIGHT
+    TOKEN_SEARCH_HIGHLIGHT
 } token_type;
 
 typedef enum insertion_flags{

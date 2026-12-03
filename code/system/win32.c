@@ -1,5 +1,5 @@
 #ifndef WIN32_C
-#define WIN32_c
+#define WIN32_C
 
 
 #define WIN32_LEAN_AND_MEAN

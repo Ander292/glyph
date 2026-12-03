@@ -16,7 +16,7 @@ const char *const token_escape[] = {
     [TOKEN_PARENTHESES] = ESC_TEXT_COLOR_MAGENTA_BRIGHT,
     [TOKEN_TRAILING_WHITE] = ESC_BACKGROUND_COLOR_GREEN_BRIGHT,
     [TOKEN_SCREAM] = ESC_TEXT_COLOR_RED_BRIGHT,
-    [TOKEN_SEARCH_HIGHTLIGHT] = ESC_BACKGROUND_COLOR_WHITE_BRIGHT
+    [TOKEN_SEARCH_HIGHLIGHT] = ESC_BACKGROUND_COLOR_WHITE_BRIGHT
 };
 const u32 token_escape_len = ARRAY_COUNT(token_escape);
 
@@ -118,7 +118,7 @@ const char *const EndLine[] = {
     "LF"    // \n only
 };
 
-const char const helpFull[] =
+const char helpFull[] =
     "Ctrl key combinations: \r\r"
 
         "\te -> enter/leave help\r"
@@ -138,7 +138,7 @@ const char const helpFull[] =
 ;
 const u64 helpFullLength = sizeof(helpFull);
 
-const command_type const default_keybind[COUNT_OF_KEYBINDS] = {
+const command_type default_keybind[COUNT_OF_KEYBINDS] = {
     [KEY_CTRL_Q] = COMMAND_QUIT,
     [KEY_CTRL_E] = COMMAND_OPEN_HELP,
     [KEY_CTRL_S] = COMMAND_SAVE,
@@ -171,7 +171,7 @@ const command_type const default_keybind[COUNT_OF_KEYBINDS] = {
     [KEY_END] = COMMAND_END,
 
     [KEY_DELETE] = COMMAND_DELETE,
-    [KEY_CTRL_DELETE] = COMMAND_REMOVE_WORLD_RIGHT,
+    [KEY_CTRL_DELETE] = COMMAND_REMOVE_WORD_RIGHT,
     //[KEY_ALT_DELETE] = COMMAND_ALT_DELETE,
     
     [KEY_CTRL_UP_ARROW] = COMMAND_OFFSET_UP,

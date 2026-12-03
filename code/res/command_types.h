@@ -79,7 +79,7 @@ typedef enum command_type{
     COMMAND_BACKSPACE,
     COMMAND_REMOVE_WORD_LEFT,
     COMMAND_DELETE,
-    COMMAND_REMOVE_WORLD_RIGHT,
+    COMMAND_REMOVE_WORD_RIGHT,
 
     //COMMAND_NEWLINE,
     COMMAND_NEWLINE,
@@ -106,7 +106,7 @@ typedef enum command_type{
     COMMAND_PREV_BUFFER
 } command_type;
 
-extern const command_type const default_keybind[COUNT_OF_KEYBINDS];
+extern const command_type default_keybind[COUNT_OF_KEYBINDS];
 extern command_type keybind[COUNT_OF_KEYBINDS];
 
 static inline void resetKeybinds(){

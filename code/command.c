@@ -175,7 +175,7 @@ static void executeCommand(command_type ct){
     
                                 /* Highlighting the string */
                                 
-                                SyntaxForceU32(p->str, xOffset, TOKEN_SEARCH_HIGHTLIGHT, result32->len);
+                                SyntaxForceU32(p->str, xOffset, TOKEN_SEARCH_HIGHLIGHT, result32->len);
     
                                 editorRefreshScreen();
     
@@ -291,7 +291,7 @@ static void executeCommand(command_type ct){
                 SET_FLAG_LOCAL(FLAG_DIRTY);
             }
         }break;
-        case COMMAND_REMOVE_WORLD_RIGHT: {
+        case COMMAND_REMOVE_WORD_RIGHT: {
             if(TEST_FLAG_LOCAL(FLAG_READONLY)) break;
             string_u32 *current = (string_u32*)GetStringAtIndex(&EC.List, EC.Cursor.Y);
 
