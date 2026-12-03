@@ -123,10 +123,11 @@ command_type parser_ParseCommand(read_result rr){
             }
             break;
         }
-        default:
-            Breakpoint;
-            return KEY_UNMAPPED;
+        default: break;
     }
+
+    Breakpoint;
+    return KEY_UNMAPPED;
 }
 
 parser_result parser_ParseInput(read_result rr){
@@ -140,6 +141,7 @@ parser_result parser_ParseInput(read_result rr){
                 result.command = parser_ParseCommand(rr);
                 break;
             }
+            ATR_FALLTROUGHT;
         case TYPE_UTF32:
             // Definetly a character
             result.type = RESULT_TYPE_CHAR;
@@ -149,6 +151,8 @@ parser_result parser_ParseInput(read_result rr){
             // Definetly a command
             result.type = RESULT_TYPE_COMMAND;
             result.command = parser_ParseCommand(rr);
+            break;
+        case TYPE_EMPTY:
             break;
     }
 

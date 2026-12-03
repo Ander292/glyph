@@ -2,14 +2,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-static inline void universalCheck(char character, int *byteCountAdr){
+static inline void universalCheck(char character, u32 *byteCountAdr){
     if(((character >= 'a' && character <= 'z') || 
         (character >= 'A' && character <= 'Z')) && *byteCountAdr < 2) *byteCountAdr = 2; 
     
     if(character == 'h' || character == 'f' || character == 'H' || character == 'F' ||
        character == 'o' || character == 'O') *byteCountAdr = 3;
 
-    if((character <= '9' && character >= '0' 
+    if(((character <= '9' && character >= '0')
         || character == 'O') && *byteCountAdr < 4) *byteCountAdr = 4;
     if(character == ';') *byteCountAdr = 6;
 }
@@ -31,7 +31,7 @@ read_result io_ReadConsoleInput(){
         result.type = TYPE_ESCAPE;
         result.size = 3;
 
-        for(int i = 1; i < result.size; i++){
+        for(u32 i = 1; i < result.size; i++){
                 result.bytes[i] = pollByte();
                 if(result.bytes[i] == 0){
                     result.size = i;
@@ -44,7 +44,7 @@ read_result io_ReadConsoleInput(){
         if(result.size == 1) result.type = TYPE_ANSI;
         else result.type = TYPE_UTF32;
 
-        for(int i = 1; i < result.size; i++){
+        for(u32 i = 1; i < result.size; i++){
             result.bytes[i] = readByte();
         }
     }
@@ -52,7 +52,7 @@ read_result io_ReadConsoleInput(){
     return result;
 }
 
-static inline uint32 getInputOutputErrorCode(){
+static inline u32 getInputOutputErrorCode(){
 #if defined WINDOWS
     return GetLastError();
 #elif defined UNIX
@@ -81,7 +81,7 @@ void Die(const char *format, ...){
     va_end(args);
 
 #if 1
-    uint32 errCode = getInputOutputErrorCode();
+    u32 errCode = getInputOutputErrorCode();
     char *errStr = getInputOutputErrorString();
     printf(ESC_CLEAR_SCREEN "%s : (%u) %s\n", str, errCode, errStr);
 #else

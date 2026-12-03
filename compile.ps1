@@ -38,6 +38,7 @@ $Flags = @(
     "-pedantic"
     "-Wno-duplicate-decl-specifier"
     "-Wno-enum-conversion"
+    "-Wno-unused-parameter"
 )
 $FlagsDebug = @(
     "-g"

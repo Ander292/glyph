@@ -29,7 +29,7 @@ i32 SyntaxHighlightStringU32(string *strr, i32 flags, u32 offsetStart, u32 len){
     i8 inString = 0, inHashtag = 0, inScream = 0, isNum = 0;
     i32 screamStartIndex = 0;
 
-    i8 oldInComment = 0, oldInString = 0, oldInHashtag = 0, oldSingleLineComment = 0, oldInScream = 0, wasNum = 0;
+    i8 oldInComment = 0, oldInString = 0, oldSingleLineComment = 0, oldInScream = 0, oldInHashtag = 0;
 
     i8 commentFirstCond = 0;
     i8 commentBreakCond = 0;
@@ -37,7 +37,7 @@ i32 SyntaxHighlightStringU32(string *strr, i32 flags, u32 offsetStart, u32 len){
 
     
 
-    for(i32 j = 0; j < len; j++){
+    for(i32 j = 0; j < (i32)len; j++){
         i32 i = j + offsetStart;
         wchar32 ci = GetCharAtPosU32(str, i);
         /* The first check to see if its a comment */
@@ -154,7 +154,7 @@ i32 SyntaxHighlightStringU32(string *strr, i32 flags, u32 offsetStart, u32 len){
         oldInString = inString;
         prevSep = sep;
         oldInScream = inScream;
-        wasNum = isNum;
+        //wasNum = isNum;
     }
 
     // Checking for trailing whitespaces

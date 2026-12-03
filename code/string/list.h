@@ -31,7 +31,7 @@ void ListInsertAtPossition(string_list *list, string *str, u32 index);
 string *GetStringAtIndex(string_list *list, u32 index);
 
 void PrintList(string_list *list);
-void ListDeleteRow(string_list *list, u32 index);
+void ListDeleteRow(string_list *list, i32 index);
 void SwapStringsForIndexes(string_list *list, u32 ind1, u32 ind2);
 
 void ClearList(string_list *list);

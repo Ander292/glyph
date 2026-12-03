@@ -57,7 +57,6 @@ string *GetStringAtIndex(string_list *list, u32 index){
 
 // TODO: Optimize to go from the closest end
 void ListInsertAtPossition(string_list *list, string *str, u32 index){
-    if(index < 0) return;
     u32 oldSize = list->size;
 
     if(index >= oldSize){
@@ -150,10 +149,10 @@ void ListCreateLineAtIndex(string_list *list, u32 index, const char *str, u32 si
     ListInsertAtPossition(list, line, index);
 }
 
-void ListDeleteRow(string_list *list, u32 index){
-    if(index < 0 || index >= list->size) return;
+void ListDeleteRow(string_list *list, i32 index){
+    if(index >= list->size) return;
     list_node *q = list->head;
-    for(int i = 0;(i < index) && (q != NULL); q = q->next, i++);
+    for(i32 i = 0;(i < index) && (q != NULL); q = q->next, i++);
 
     list_node *prevN = q->prev;
     list_node *nextN = q->next;
@@ -198,13 +197,15 @@ void ListForeachString(string_list *list, list_lambda *funct){
 void ListForeachStringEx(string_list *list, u32 startIndexY, u32 maxLenY, u32 startIndexX, u32 maxLenX, list_lambda *funct){
     i32 retVal = 0;
     list_node *p = getNodeAtIndex(list, startIndexY);
-    for(int i = 0; i < maxLenY && p != NULL; p = p->next, i++){
+    for(u32 i = 0; i < maxLenY && p != NULL; p = p->next, i++){
         retVal = funct(p->str, retVal, startIndexX, maxLenX);
     }
 }
 
+#if 0
 static void listForeachNode(string_list *list, void (*funct)(list_node *)){
     for(list_node *p = list->head; p != NULL; p = p->next){
         funct(p);
     }
 }
+#endif

@@ -38,16 +38,16 @@ static void term_enableRawMode(){
     GetConsoleMode(hStdin, &ConsoleMode);
     OldConsoleModeIn = ConsoleMode;
 
-    ConsoleMode = ConsoleMode & ~(ENABLE_ECHO_INPUT | ENABLE_PROCESSED_INPUT | 
+    ConsoleMode = (ConsoleMode & ~(ENABLE_ECHO_INPUT | ENABLE_PROCESSED_INPUT | 
         ENABLE_LINE_INPUT | ENABLE_MOUSE_INPUT | 
-        ENABLE_WINDOW_INPUT) | (ENABLE_VIRTUAL_TERMINAL_INPUT);
+        ENABLE_WINDOW_INPUT)) | (ENABLE_VIRTUAL_TERMINAL_INPUT);
     SetConsoleMode(hStdin, ConsoleMode);
 
     /* Stdout */
     GetConsoleMode(hStdout, &ConsoleMode);
     OldConsoleModeOut = ConsoleMode;
 
-    ConsoleMode = ConsoleMode & ~(ENABLE_WRAP_AT_EOL_OUTPUT) | ENABLE_VIRTUAL_TERMINAL_PROCESSING;
+    ConsoleMode = (ConsoleMode & ~(ENABLE_WRAP_AT_EOL_OUTPUT)) | ENABLE_VIRTUAL_TERMINAL_PROCESSING;
     SetConsoleMode(hStdout, ConsoleMode);
     PrintA(ESC_DISABLE_CURSOR_BLINKING);
     PrintA(ESC_FORCE_STATIC_CURSOR);
@@ -105,10 +105,6 @@ int GetNumberOfCharInputEvents(){
     }
     if(TotalEvents == 0){
         return 0;
-    }
-
-    if(TotalEvents > 100){
-        int testVar = 67 + 68;
     }
 
     INPUT_RECORD *records = malloc(TotalEvents*sizeof(INPUT_RECORD));

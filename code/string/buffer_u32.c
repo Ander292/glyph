@@ -43,7 +43,7 @@ void StringAppendEndU32(string_u32 *str, const char *c, u32 size){
     while(str->len + size >= str->maxSize) doubleSizeU32(str); // NOTE: Overkill as it uses multibyte string len
 
     
-    char *tokenStart = str->tokenId + str->len;
+    char *tokenStart = (char*)(str->tokenId + str->len);
     memset(tokenStart, 0, size);
     
     //str->len += size;
@@ -100,11 +100,11 @@ string_u32 *StringCreateHeapU32(u32 size){
     result->maxSize = size;
     result->len = 0;
 
-    result->data = malloc(size * sizeof(*result->data));
+    result->data = (wchar32*)malloc(size * sizeof(*result->data));
     if(result->data == NULL) {
         Die("Error allocating stringA data array");
     }
-    result->tokenId = malloc(size * sizeof(*result->tokenId));
+    result->tokenId = (i8*)malloc(size * sizeof(*result->tokenId));
     if(result->tokenId == NULL) {
         Die("Error allocating stringA tokenId array");
     }
@@ -147,7 +147,7 @@ bool32 InsertCharAtPosU32(string_u32 *str, wchar32 c, u32 index, u32 insertionMo
     }else if(index < str->len){
         if(!TEST_FLAG(insertionMode, INS_MODE_OVERWRITE)){
             char *dataInsPos = (char*)(str->data + index);
-            char *tokenInsPos = str->tokenId + index;
+            char *tokenInsPos = (char*)(str->tokenId + index);
 
             u32 shiftLen = (str->len - index) * wcharlen;
             u32 tokenShiftLen = (str->len - index);
@@ -164,7 +164,7 @@ bool32 InsertCharAtPosU32(string_u32 *str, wchar32 c, u32 index, u32 insertionMo
             while(index >= str->maxSize) doubleSizeU32(str);
 
             char *firstFreeChar = (char *)(str->data + str->len);
-            char *firstFreeToken = str->tokenId + str->len;
+            char *firstFreeToken = (char*)(str->tokenId + str->len);
             u32 emptySegmentLen = index - str->len;
 
             memset(firstFreeChar, ' ', emptySegmentLen*4);
@@ -184,7 +184,7 @@ bool32 DeleteCharFromPosU32(string_u32 *str, u32 pos){
     if(pos > str->len) return false;
     else if(pos < str->len){
         char *destPos = (char*)(str->data + pos);
-        char *destPosToken = str->tokenId + pos;
+        char *destPosToken = (char*)(str->tokenId + pos);
 
         u32 moveLen = str->len - pos - 1;
         memmove(destPos, destPos + sizeof(wchar32), moveLen * sizeof(wchar32));
@@ -211,7 +211,7 @@ string_u32 *CreateCopyU32(string_u32 *str, u32 startOffset, u32 endOffset){
     string_u32 *result = StringCreateHeapU32(str->maxSize);
 
     char *startPosData = (char*)(str->data + startOffset);
-    char *startPosToken = str->tokenId + startOffset;
+    char *startPosToken = (char*)(str->tokenId + startOffset);
     u32 len = str->len - startOffset - endOffset;
 
     memcpy(result->data, startPosData, len * sizeof(wchar32));
@@ -239,12 +239,12 @@ void PrintBufferU32(string_u32 *str){
 
 /* Counting functions */
 
-i32 CountToNotChar32(string_u32 *str, i32 startPos, wchar32 targetChar){
+i32 CountToNotChar32(string_u32 *str, u32 startPos, wchar32 targetChar){
     i32 Result = 0;
 
     u32 byteCount = charGetByteCount(targetChar);
 
-    for(i32 i = startPos; i < str->len; i++){
+    for(u32 i = startPos; i < str->len; i++){
         wchar32 stringChar = GetCharAtPosU32(str, i);
         u32 stringByteCount = charGetByteCount(stringChar);
 
@@ -263,7 +263,7 @@ i32 CountToNotChar32(string_u32 *str, i32 startPos, wchar32 targetChar){
     return Result;
 }
 
-i32 CountBackToNotChar32(string_u32 *str, i32 startPos, wchar32 targetChar){
+i32 CountBackToNotChar32(string_u32 *str, u32 startPos, wchar32 targetChar){
     i32 Result = 0;
 
     u32 byteCount = charGetByteCount(targetChar);
@@ -311,12 +311,12 @@ i32 CountBackToChar32(string_u32 *str, u32 startPos, wchar32 targetChar){
     return Result;
 }
 
-i32 CountToChar32(string_u32 *str, i32 startPos, wchar32 targetChar){
+i32 CountToChar32(string_u32 *str, u32 startPos, wchar32 targetChar){
     i32 Result = 0;
 
     u32 byteCount = charGetByteCount(targetChar);
 
-    for(i32 i = startPos; i < str->len; i++){
+    for(u32 i = startPos; i < str->len; i++){
         wchar32 stringChar = GetCharAtPosU32(str, i);
         u32 stringByteCount = charGetByteCount(stringChar);
         
@@ -337,10 +337,10 @@ i32 CountToChar32(string_u32 *str, i32 startPos, wchar32 targetChar){
 
 void ConcatStringsU32(string_u32 *dest, const string_u32 *src){
     wchar32 *start = dest->data + dest->len;
-    char *startToken = dest->tokenId + dest->len;
+    char *startToken = (char*)(dest->tokenId + dest->len);
 
     wchar32 *from = src->data;
-    char *fromToken = src->tokenId;
+    char *fromToken = (char*)src->tokenId;
 
     u32 len = src->len;
 
@@ -353,10 +353,10 @@ void ConcatStringsU32(string_u32 *dest, const string_u32 *src){
 
 void ConcatStringsExU32(string_u32 *dest, const string_u32 *src, u32 startOffset, u32 endOffset){
     wchar32 *start = dest->data + dest->len;
-    char *startToken = dest->tokenId + dest->len;
+    char *startToken = (char*)(dest->tokenId + dest->len);
     
     wchar32 *from = src->data + startOffset;
-    char *fromToken = src->tokenId + startOffset;
+    char *fromToken = (char*)(src->tokenId + startOffset);
 
     u32 len = src->len - startOffset - endOffset;
 

@@ -173,10 +173,10 @@ i32 SyntaxForceU32(string *strr, i32 offset, token_type tokenId, i32 len);
 
 /* Counting functions */
 
-i32 CountToNotChar32(string_u32 *str, i32 startPos, wchar32 targetChar);
-i32 CountBackToNotChar32(string_u32 *str, i32 startPos, wchar32 targetChar);
+i32 CountToNotChar32(string_u32 *str, u32 startPos, wchar32 targetChar);
+i32 CountBackToNotChar32(string_u32 *str, u32 startPos, wchar32 targetChar);
 i32 CountBackToChar32(string_u32 *str, u32 startPos, wchar32 targetChar);
-i32 CountToChar32(string_u32 *str, i32 startPos, wchar32 targetChar);
+i32 CountToChar32(string_u32 *str, u32 startPos, wchar32 targetChar);
 
 char32_t *StrstrU32(const char32_t *haystack, const char32_t *needle);
 char32_t *StrstrExU32(const char32_t *haystack, const char32_t *needle, u32 limit);

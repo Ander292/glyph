@@ -96,7 +96,7 @@ static void fixCursorPossition(){
     string *str = GetStringAtIndex(&EC.List, EC.Cursor.Y);
     int currentWidth = 0;
     if(str != NULL) currentWidth = str->len;
-    int destWidth = MIN_VAL(GlobalConsoleInfo.Cols, currentWidth);
+    //int destWidth = MIN_VAL(GlobalConsoleInfo.Cols, currentWidth);
 
     if(EC.Cursor.X < 0){
         EC.Cursor.X = 0;
@@ -157,8 +157,7 @@ static int editorSave(char *path, string_list *src){
     ClearBuffer(&GlobalWriteBuffer);
 
     i32 SizeCount = 0;
-    i32 rowsPerPercent = ROWS_TO_SAVE->size / 100;
-    i32 percent = 0;
+    i32 rowsPerPercent = ROWS_TO_SAVE->size / (GlobalConsoleInfo.Cols / 4);
 
     if(rowsPerPercent > 1){
         setCursorPossition(0, 0);
@@ -168,12 +167,8 @@ static int editorSave(char *path, string_list *src){
 
     for(i32 i = 0; i < ROWS_TO_SAVE->size; i++){
         if(rowsPerPercent > 1 && i % rowsPerPercent == 0){
-            percent = i / rowsPerPercent;
-            for(i32 j = 0; j < percent / 4 - 1; j++) PrintA(ESC_MOVE_CURSOR_LEFT);
             PrintA(ESC_BACKGROUND_COLOR_GREEN_BRIGHT);
-            for(i32 j = 0; j < percent / 4; j++){
-                PrintA(" ");
-            }
+            PrintA(" ");
             PrintA(ESC_RESET_BACKGROUND_ATTRIBUTES);
         }
 
@@ -224,20 +219,20 @@ static void stringIntoInput(string_list *dest, const char *str, int64 len){
     i32 wasRdonly = TEST_FLAG_LOCAL(FLAG_RDONLY);
     CLEAR_FLAG_LOCAL(FLAG_RDONLY);
 
-    i32 lenPerPercent = len / (GlobalConsoleInfo.Cols / 4);
-    i32 percent = 0;
+    u32 lenPerPercent = len / (GlobalConsoleInfo.Cols / 4);
+    //u32 percent = 0;
     
-    list_node *currentNode = EC.List.head;
-    u32 currentRow = 0;
+    list_node *currentNode = dest->head;
+    i32 currentRow = 0;
 
-    for(i32 i = 0; i < inputString->len; i++){
+    for(u32 i = 0; i < inputString->len; i++){
         if(lenPerPercent > 1 && i % lenPerPercent == 0){
             PrintA(ESC_BACKGROUND_COLOR_GREEN_BRIGHT);
             PrintA(" ");
             PrintA(ESC_RESET_BACKGROUND_ATTRIBUTES);
         }
         wchar32 c = GetCharAtPosU32(inputString, i);
-        u32 byteCount = charGetByteCount(c);
+        //u32 byteCount = charGetByteCount(c);
 
         read_result rr = createFromChar32(c);
         // read_result rr = {0};
@@ -298,7 +293,7 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
         return 1;
     }
 
-    io_PrintOutputFormated("\rTranslating: %llu", fileSize);
+    io_PrintOutputFormated("\rTranslating: ");
 
     if(Feedback != fileSize) 
         postEditorMessage(messageDurationDefault, "Possible load error (Exp: %u | Rec: %lld)", fileSize, Feedback);
@@ -419,9 +414,10 @@ static void formatHeader(string_a *buffer){
     i32 width = GlobalConsoleInfo.Cols - offsetLeft;
     if(width < 10) width = 10;
     char dest[2*width];
-    char fileNameStr[512];
+    char fileNameStr[1024];
 
-    i32 fNameLen = snprintf(fileNameStr, 512, "%s %3s", (*EC.File == 0) ? ("New") : EC.File, (TEST_FLAG_LOCAL(FLAG_READONLY) ? ("(r)") : (TEST_FLAG_LOCAL(FLAG_DIRTY) ? "(m)" : "")));
+    //i32 fNameLen = 
+    snprintf(fileNameStr, 1024, "%s %3s", (*EC.File == 0) ? ("New") : EC.File, (TEST_FLAG_LOCAL(FLAG_READONLY) ? ("(r)") : (TEST_FLAG_LOCAL(FLAG_DIRTY) ? "(m)" : "")));
     
     WriteToBufferA(buffer, ESC_CLEAR_LINE);
     for(i32 i = 0; i < offsetLeft; i++) WriteToBufferA(buffer, " ");
@@ -592,7 +588,7 @@ static string_a *editorPromtHeader(char *promt){
                 StringFreeHeap(strBuffer);
                 return NULL;
             default:
-                StringAppendEndA(strBuffer, ci.bytes, ci.size);
+                StringAppendEndA(strBuffer, (const char*)ci.bytes, ci.size);
                 break;
         }
     }
@@ -600,7 +596,7 @@ static string_a *editorPromtHeader(char *promt){
 
 #include "command.c"
 
-int main(int argc, char *argv[], char *envp[]){
+int main(int argc, char *argv[]){
     term_PrepareConsole();
     GlobalWriteBuffer = StringCreateA(4096);
     CLEAR_FLAG_GLOBAL(0xffffffff);

@@ -42,7 +42,7 @@ void StringAppendEndA(string_a *str, const char *c, u32 size){
     while(str->len + size >= str->maxSize) doubleSizeA(str);
 
     char *dataStart = str->data + str->len;
-    char *tokenStart = str->tokenId + str->len;
+    char *tokenStart = (char*)(str->tokenId + str->len);
     
     str->len += size;
     memcpy(dataStart, c, size);
@@ -122,7 +122,7 @@ bool32 InsertCharAtPosA(string_a *str, char c, u32 index, u32 insertionMode){
     }else if(index < str->len){
         if(!TEST_FLAG(insertionMode, INS_MODE_OVERWRITE)){
             char *dataInsPos = str->data + index;
-            char *tokenInsPos = str->tokenId + index;
+            char *tokenInsPos = (char*)(str->tokenId + index);
 
             u32 shiftLen = str->len - index;
             memmove(dataInsPos + 1, dataInsPos, shiftLen);
@@ -138,7 +138,7 @@ bool32 InsertCharAtPosA(string_a *str, char c, u32 index, u32 insertionMode){
             while(index >= str->maxSize) doubleSizeA(str);
 
             char *firstFreeChar = str->data + str->len;
-            char *firstFreeToken = str->tokenId + str->len;
+            char *firstFreeToken = (char*)(str->tokenId + str->len);
             u32 emptySegmentLen = index - str->len;
 
             memset(firstFreeChar, ' ', emptySegmentLen);
@@ -158,7 +158,7 @@ bool32 DeleteCharFromPosA(string_a *str, u32 pos){
     if(pos > str->len) return false;
     else if(pos > str->len){
         char *destPos = str->data + pos;
-        char *destPosToken = str->tokenId + pos;
+        char *destPosToken = (char*)(str->tokenId + pos);
 
         u32 moveLen = str->len - pos - 1;
         memmove(destPos, destPos + 1, moveLen);
@@ -185,7 +185,7 @@ string_a *CreateCopyA(string_a *str, u32 startOffset, u32 endOffset){
     string_a *result = StringCreateHeapA(str->maxSize);
 
     char *startPosData = str->data + startOffset;
-    char *startPosToken = str->tokenId + startOffset;
+    char *startPosToken = (char*)(str->tokenId + startOffset);
     u32 len = str->len - startOffset - endOffset;
 
     memcpy(result->data, startPosData, len);

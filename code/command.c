@@ -277,7 +277,7 @@ static void executeCommand(command_type ct){
             if(TEST_FLAG_LOCAL(FLAG_READONLY)) break;
 
             string_u32 *currentRow = (string_u32*)GetStringAtIndex(&EC.List, EC.Cursor.Y);
-            if(EC.Cursor.X == currentRow->len){
+            if(EC.Cursor.X == (i32)currentRow->len){
                 if(EC.Cursor.Y + 1 < EC.List.size){
                     string_u32 *nextRow = (string_u32*)GetStringAtIndex(&EC.List, EC.Cursor.Y + 1);
 
@@ -321,9 +321,9 @@ static void executeCommand(command_type ct){
             string_u32 *str = StringCreateHeapU32(64);
             ListInsertAtPossition(&EC.List, (string*)str, EC.Cursor.Y + 1);
             
-            if(EC.Cursor.X != row->len){
+            if(EC.Cursor.X != (i32)row->len){
                 i32 startCharOffset = EC.Cursor.X;
-                i32 charsToCopy = row->len - startCharOffset;
+                //i32 charsToCopy = row->len - startCharOffset;
 
                 ConcatStringsExU32(str, row, startCharOffset, 0);
                 TerminateStringOnPosU32(row, startCharOffset);
