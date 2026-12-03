@@ -154,6 +154,7 @@ i32 SyntaxHighlightStringU32(string *strr, i32 flags, u32 offsetStart, u32 len){
         oldInString = inString;
         prevSep = sep;
         oldInScream = inScream;
+        inScream = 0;
         //wasNum = isNum;
     }
 
@@ -187,7 +188,7 @@ i32 SyntaxHighlightStringKeywordU32(string *strr, i32 flags, u32 offsetStart, u3
         char32_t *haystack = (char32_t*)str->data + offsetStart;
         char32_t *needle;
         do{
-            needle = StrstrExU32(haystack, kw->str, len);
+            needle = StrstrExU32(haystack, kw->str, len - (haystack - (str->data + offsetStart)));
             if(needle == NULL) break;
 
             if( ((needle == (char32_t*)str->data) || sepOrPar(needle[-1])) && sepOrPar(needle[keyLen]) ){

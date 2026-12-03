@@ -124,8 +124,8 @@ i64 io_FileRead(const char *filePath, char *destBuffer, u32 maxBufferSize){
     int fd = open(filePath, O_RDONLY);
     if(fd < 0) return -1; //die("Error opening file %s", filePath);
 
-    uint32 Feedback = read(fd, destBuffer, maxBufferSize);
-    if(Feedback == 0) return -1; //die("Fatal error reading fd %d", fd);
+    i32 Feedback = read(fd, destBuffer, maxBufferSize);
+    if(Feedback <= 0) return -1; //die("Fatal error reading fd %d", fd);
     close(fd);
     return Feedback;
 }

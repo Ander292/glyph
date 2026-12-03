@@ -62,7 +62,7 @@ static void executeCommand(command_type ct){
                 EC.List = CreateListWithRows(1, LIST_TYPE_UTF32);
                 SET_FLAG_LOCAL(FLAG_READONLY);
 
-                stringIntoInput(&EC.List, helpFull, helpFullLength - 1);
+                stringIntoInput(helpFull, helpFullLength - 1);
             }
 
         }break;
@@ -119,6 +119,7 @@ static void executeCommand(command_type ct){
                 if(*endPtr != 0){
                     postEditorMessage(messageDurationDefault, "Invalid input: Not a number");
                 }else if(errno == ERANGE){
+                    errno = 0;
                     postEditorMessage(messageDurationDefault, "Invalid input: Overflow (number too large)");
                 }else{
                     if(val > 0){
@@ -168,6 +169,8 @@ static void executeCommand(command_type ct){
                                 EC.Cursor.Y = i;
     
                                 fixCursorPossition();
+                                xOffset = EC.Cursor.X;
+
                                 if(TEST_FLAG_GLOBAL(GLOBAL_FLAG_SYNTAX))
                                     syntaxHighlight(&EC.List);
                                 else

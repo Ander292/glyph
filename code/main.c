@@ -211,7 +211,7 @@ static int editorSave(char *path, string_list *src){
 #undef ROWS_TO_SAVE
 }
 
-static void stringIntoInput(string_list *dest, const char *str, int64 len){
+static void stringIntoInput(const char *str, int64 len){
     string_u32 *inputString = BufferCreateFromStringU32(str, len);
 
     PrintA(ESC_HIDE_CURSOR);
@@ -222,7 +222,7 @@ static void stringIntoInput(string_list *dest, const char *str, int64 len){
     u32 lenPerPercent = len / (GlobalConsoleInfo.Cols / 4);
     //u32 percent = 0;
     
-    list_node *currentNode = dest->head;
+    list_node *currentNode = EC.List.head;
     i32 currentRow = 0;
 
     for(u32 i = 0; i < inputString->len; i++){
@@ -268,7 +268,7 @@ static void stringIntoInput(string_list *dest, const char *str, int64 len){
 static int editorLoadFile(u8 index){ //string_list *dest, const char *path
     editor_state *destState = E.states + index;
     char *path = destState->File;
-    string_list *dest = &destState->List;
+    //string_list *dest = &destState->List;
     
     //clearEditorMessage();
     setCursorPossition(0, 0);
@@ -320,7 +320,7 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
             if(TEST_FLAG_LOCAL(FLAG_NEWLINE_ENTER)){
                 assignKeybind(KEY_NEWLINE, COMMAND_NEWLINE);
             }
-            stringIntoInput(dest, tempBuffer, Feedback);
+            stringIntoInput(tempBuffer, Feedback);
             
             assignKeybind(KEY_NEWLINE, COMMAND_NEUTRAL);
             break;
