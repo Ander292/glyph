@@ -47,7 +47,7 @@ static void term_enableRawMode(){
     GetConsoleMode(hStdout, &ConsoleMode);
     OldConsoleModeOut = ConsoleMode;
 
-    ConsoleMode = ConsoleMode & ~(ENABLE_WRAP_AT_EOL_OUTPUT);
+    ConsoleMode = ConsoleMode & ~(ENABLE_WRAP_AT_EOL_OUTPUT) | ENABLE_VIRTUAL_TERMINAL_PROCESSING;
     SetConsoleMode(hStdout, ConsoleMode);
     PrintA(ESC_DISABLE_CURSOR_BLINKING);
     PrintA(ESC_FORCE_STATIC_CURSOR);

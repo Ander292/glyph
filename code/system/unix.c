@@ -13,7 +13,6 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/ioctl.h>
-#include <select.h>
 
 static inline char readByte();
 
@@ -91,16 +90,30 @@ static inline char readByte(){
     return result;
 }
 
+static inline int writen(int fd, const void *buffer, int len){
+    int pos = 0;
+    while(len){
+        int res = write(fd, buffer + pos, len, 0);
+        if(res < 0){
+            return len;
+        }
+        len -= res;
+        pos += res;
+    }
+
+    return 0;
+}
+
 u32 io_WriteOutput(const char *src, u32 size){
-    return write(STDOUT_FILENO, src, size);
+    return writen(STDOUT_FILENO, src, size);
 }
 
 i64 io_FileWrite(const char *destPath, char *string, u32 size){
-    int fd = open(destPath, O_CREAT | O_WRONLY, 0644);
+    int fd = open(destPath, O_CREAT | O_WRONLY | O_TRUNC, 0644);
 
     if(fd < 0) return -1; //die("Error crating file %s", destPath);
 
-    uint32 Feedback = write(fd, string, size);
+    uint32 Feedback = writen(fd, string, size);
     if(Feedback == 0) return -1; //die("Fatal error writing to fd %d", fd);
     close(fd);
 
@@ -119,7 +132,7 @@ i64 io_FileRead(const char *filePath, char *destBuffer, u32 maxBufferSize){
 
 i64 io_GetFileSize(const char *filePath){
     struct stat st;
-    if(stat(filePath, &st) == 1) return -1; //die("Error stating file %s", filePath);
+    if(stat(filePath, &st) < 0) return -1; //die("Error stating file %s", filePath);
 
     int64 Result = st.st_size;
 

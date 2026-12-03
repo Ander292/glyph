@@ -32,6 +32,12 @@ $Flags = @(
     "-masm=intel"
     "-DWINDOWS"
     "-std=c23"
+    
+    "-Wall"
+    "-Wextra"
+    "-pedantic"
+    "-Wno-duplicate-decl-specifier"
+    "-Wno-enum-conversion"
 )
 $FlagsDebug = @(
     "-g"

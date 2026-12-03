@@ -6,7 +6,7 @@
 #include "main.h"
 #include "system/io.h"
 
-static oldEditorIndex = 0;
+static int oldEditorIndex = 0;
 
 static void executeCommand(command_type ct){
     switch(ct){

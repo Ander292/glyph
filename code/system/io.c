@@ -32,7 +32,11 @@ read_result io_ReadConsoleInput(){
         result.size = 3;
 
         for(int i = 1; i < result.size; i++){
-                result.bytes[i] = readByte();
+                result.bytes[i] = pollByte();
+                if(result.bytes[i] == 0){
+                    result.size = i;
+                    break;
+                }
                 universalCheck(result.bytes[i], &result.size);
             }
     }else{
@@ -69,11 +73,11 @@ char *io_GetInputOutputErrorString(){
 }
 
 void Die(const char *format, ...){
-    char str[256];
+    char str[4096];
 
     va_list args;
     va_start(args, format);
-    vsprintf(str, format, args);
+    vsnprintf(str, sizeof(str), format, args);
     va_end(args);
 
 #if 1
@@ -92,7 +96,7 @@ u32 io_PrintOutputFormated(const char *format, ...){
     
     va_list args;
     va_start(args, format);
-    u32 size = vsprintf(str, format, args);
+    u32 size = vsnprintf(str, sizeof(str), format, args);
     va_end(args);
 
     return io_WriteOutput(str, size);

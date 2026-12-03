@@ -33,10 +33,11 @@ Sources=(
 
     "res/res.c"
 
-    "string/string_buffer_a.c"
-    "string/string_buffer_u32.c"
-    "string/string_buffer_shared.c"
-    "string/string_list.c"
+    "string/buffer_a.c"
+    "string/buffer_u32.c"
+    "string/buffer_shared.c"
+    "string/list.c"
+    "string/syntax.c"
 )
 
 IncludeDirs=(
