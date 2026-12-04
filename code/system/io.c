@@ -91,7 +91,7 @@ void Die(const char *format, ...){
     exit(1);
 }
 
-u32 io_PrintOutputFormated(const char *format, ...){
+u32 io_PrintOutputFormatedF(fHandle f, const char *format, ...){
     char str[4096];
     
     va_list args;
@@ -99,5 +99,5 @@ u32 io_PrintOutputFormated(const char *format, ...){
     u32 size = vsnprintf(str, sizeof(str), format, args);
     va_end(args);
 
-    return io_WriteOutput(str, size);
+    return io_WriteFile(f, str, size);
 }

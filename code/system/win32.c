@@ -171,50 +171,75 @@ static inline char readByte(){
     return result;
 }
 
-u32 io_WriteOutput(const char *src, u32 size){
-    DWORD Feedback;
+// u32 io_WriteOutput(const char *src, u32 size){
+//     DWORD Feedback;
 
-    if((!WriteFile(hStdout, src, size, &Feedback, NULL)) || (Feedback != size)){
-        Die("Error writting to stdout. %p R: %u F: %u", src, size, Feedback);
-    }
+//     if((!WriteFile(hStdout, src, size, &Feedback, NULL)) || (Feedback != size)){
+//         Die("Error writting to stdout. %p R: %u F: %u", src, size, Feedback);
+//     }
 
-    return Feedback;
-}
+//     return Feedback;
+// }
 
 // TODO: Better error handling for these functions!!!
 
-i64 io_FileWrite(const char *destPath, char *string, u32 size){
-    HANDLE hOutFile = CreateFileA(destPath, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 
-        FILE_ATTRIBUTE_NORMAL, NULL);
-    if(hOutFile == INVALID_HANDLE_VALUE){
-        //WIN32_ErrorExit("CreateFile failed for path: %s", destPath);
-        return -1;
-    }
+i64 io_ReadFile(fHandle f, char *destBuffer, u32 maxBufferSize){
     DWORD Feedback;
-    if(!WriteFile(hOutFile, string, size, &Feedback, NULL)){
-        return -1;
-    }
-
-    CloseHandle(hOutFile);
-
-    return (i64)Feedback;
-}
-
-i64 io_FileRead(const char *filePath, char *destBuffer, u32 maxBufferSize){
-    HANDLE hInFile = CreateFileA(filePath, GENERIC_READ, 0, NULL, OPEN_ALWAYS, 
-        FILE_ATTRIBUTE_NORMAL, NULL);
-    if(hInFile == INVALID_HANDLE_VALUE){
-        //Die("CreateFile failed for path: %s", filePath);
-        return -1;
-    }
-    DWORD Feedback;
-    if(!ReadFile(hInFile, destBuffer, maxBufferSize, &Feedback, NULL)){
+    if(!ReadFile(f, destBuffer, maxBufferSize, &Feedback, NULL)){
         //Die("Read file failed (requested %u, read %u bytes)", maxBufferSize, Feedback);
         return -1;
     }
 
-    CloseHandle(hInFile);
     return Feedback;
+}
+i64 io_WriteFile(fHandle f, char *string, u32 size){
+    DWORD Feedback;
+    if(!WriteFile(f, string, size, &Feedback, NULL)){
+        return -1;
+    }
+
+    return (i64)Feedback;
+}
+
+fHandle io_FileOpenForWrite(const char *path){
+    HANDLE hOutFile = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 
+        FILE_ATTRIBUTE_NORMAL, NULL);
+    if(hOutFile == INVALID_HANDLE_VALUE){
+        //WIN32_ErrorExit("CreateFile failed for path: %s", destPath);
+        return (fHandle)-1;
+    }
+
+    return hOutFile;
+}
+fHandle io_FileOpenForRead(const char *path){
+    HANDLE hInFile = CreateFileA(path, GENERIC_READ, 0, NULL, OPEN_ALWAYS, 
+        FILE_ATTRIBUTE_NORMAL, NULL);
+    if(hInFile == INVALID_HANDLE_VALUE){
+        //Die("CreateFile failed for path: %s", filePath);
+        return (fHandle)-1;
+    }
+
+    return hInFile;
+}
+
+i64 io_WriteWholeFile(const char *destPath, char *string, u32 size){
+    fHandle hOutFile = io_FileOpenForWrite(destPath);
+    if(hOutFile == (fHandle)-1) return -1;
+    
+    i64 result = io_WriteFile(hOutFile, string, size);
+    CloseHandle(hOutFile);
+
+    return result;
+}
+
+i64 io_ReadWholeFile(const char *filePath, char *destBuffer, u32 maxBufferSize){
+    fHandle hInFile = io_FileOpenForRead(filePath);
+    if(hInFile == (fHandle)-1) return -1;
+
+    i64 result = io_ReadFile(hInFile, destBuffer, maxBufferSize);
+    CloseHandle(hInFile);
+
+    return result;
 }
 
 i64 io_GetFileSize(const char *filePath){

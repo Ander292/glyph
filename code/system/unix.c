@@ -90,10 +90,10 @@ static inline char readByte(){
     return result;
 }
 
-static inline int writen(int fd, const void *buffer, int len){
-    int pos = 0;
+static inline i32 writen(int fd, const void *buffer, i32 len){
+    i32 pos = 0;
     while(len){
-        int res = write(fd, buffer + pos, len, 0);
+        i32 res = write(fd, buffer + pos, len, 0);
         if(res < 0){
             return len;
         }
@@ -104,30 +104,52 @@ static inline int writen(int fd, const void *buffer, int len){
     return 0;
 }
 
-u32 io_WriteOutput(const char *src, u32 size){
-    return writen(STDOUT_FILENO, src, size);
+// u32 io_WriteOutput(const char *src, u32 size){
+//     return writen(STDOUT_FILENO, src, size);
+// }
+
+i64 io_ReadFile(fHandle f, char *destBuffer, u32 maxBufferSize){
+    i32 Feedback = read(f, destBuffer, maxBufferSize);
+    if(Feedback <= 0) return -1; //die("Fatal error reading f %d", f);
+    
+    return Feedback;
+}
+i64 io_WriteFile(fHandle f, char *string, u32 size){
+    uint32 Feedback = writen(f, string, size);
+    if(Feedback == 0) return -1; //die("Fatal error writing to f %d", f);
+
+    return Feedback;
 }
 
-i64 io_FileWrite(const char *destPath, char *string, u32 size){
+fHandle io_FileOpenForWrite(const char *path){
     int fd = open(destPath, O_CREAT | O_WRONLY | O_TRUNC, 0644);
+    if(f < 0) return -1; //die("Error crating file %s", destPath);
 
-    if(fd < 0) return -1; //die("Error crating file %s", destPath);
+    return fd;
+}
+fHandle io_FileOpenForRead(const char *path){
+    int fd = open(filePath, O_RDONLY);
+    if(f < 0) return -1; //die("Error opening file %s", filePath);
 
-    uint32 Feedback = writen(fd, string, size);
-    if(Feedback == 0) return -1; //die("Fatal error writing to fd %d", fd);
-    close(fd);
-
-    return Feedback;
+    return fd;
 }
 
-i64 io_FileRead(const char *filePath, char *destBuffer, u32 maxBufferSize){
-    int fd = open(filePath, O_RDONLY);
-    if(fd < 0) return -1; //die("Error opening file %s", filePath);
+i64 io_WriteWholeFile(const char *destPath, char *string, u32 size){
+    int fd = io_FileOpenForWrite(destPath);
+    
+    i64 result = io_WriteFile(fd, string, size);
+    close(f);
 
-    i32 Feedback = read(fd, destBuffer, maxBufferSize);
-    if(Feedback <= 0) return -1; //die("Fatal error reading fd %d", fd);
-    close(fd);
-    return Feedback;
+    return result;
+}
+
+i64 io_ReadWholeFile(const char *filePath, char *destBuffer, u32 maxBufferSize){
+    int fd = io_FileOpenForRead(filePath);
+    
+    i64 result = io_ReadFile(fd, destBuffer, maxBufferSize);
+    close(f);
+    
+    return result;
 }
 
 i64 io_GetFileSize(const char *filePath){

@@ -196,7 +196,7 @@ static int editorSave(char *path, string_list *src){
     }
 
     PrintA(ESC_SHOW_CURSOR);
-    int64 Result = io_FileWrite(path, GlobalWriteBuffer.data, GlobalWriteBuffer.len);
+    int64 Result = io_WriteWholeFile(path, GlobalWriteBuffer.data, GlobalWriteBuffer.len);
     
     if(Result != SizeCount){
         postEditorMessage(messageDurationDefault, "Error saving file. E: %u, W: %lld", SizeCount, Result);
@@ -271,6 +271,7 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
     //string_list *dest = &destState->List;
     
     //clearEditorMessage();
+    destState->Cursor = (int_pair){0,0};
     setCursorPossition(0, 0);
     PrintA(ESC_CLEAR_SCREEN);
     io_PrintOutputFormated("Loading file " ESC_TEXT_COLOR_GREEN_BRIGHT ESC_TEXT_BOLD "%s" ESC_RESET_TEXT_ATTRIBUTES "...\n", EC.File);
@@ -287,15 +288,15 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
     if(tempBuffer == NULL) Die("malloc fault (%zu)", fileSize);
     tempBuffer[fileSize] = 0;
 
-    int64 Feedback = io_FileRead(path, tempBuffer, fileSize);
+    int64 Feedback = io_ReadWholeFile(path, tempBuffer, fileSize);
     if(Feedback <= 0){
-        postEditorMessage(2*messageDurationDefault, "fileRead error: %s : %s", path, io_GetInputOutputErrorString());
+        postEditorMessage(2*messageDurationDefault, "io_ReadWholeFile error: %s : %s", path, io_GetInputOutputErrorString());
         return 1;
     }
 
     io_PrintOutputFormated("\rTranslating: ");
 
-    if(Feedback != fileSize) 
+    if(Feedback != fileSize)
         postEditorMessage(messageDurationDefault, "Possible load error (Exp: %u | Rec: %lld)", fileSize, Feedback);
 
     FreeList(&destState->List);

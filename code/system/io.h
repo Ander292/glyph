@@ -33,6 +33,18 @@ typedef struct console_info{
     time_t CurrentTime;
 } console_info;
 
+#if defined WINDOWS
+typedef void* fHandle;
+#define STDOUT hStdout
+extern void* hStdout;
+#elif defined LINUX
+typedef int fHandle;
+#define STDOUT STDOUT_FILENO
+#else
+#define STDOUT NULL
+typedef int fHandle;
+#endif
+
 //void io_SetCursorPossition(u32 x, u32 y);
 read_result io_ReadConsoleInput();
 
@@ -44,7 +56,7 @@ console_info term_GetConsoleSystemInfo();
 char *io_GetInputOutputErrorString();
 void Die(const char *format, ...);
 
-u32 io_WriteOutput(const char *src, u32 size);
+//u32 io_WriteOutput(const char *src, u32 size);
 #define PrintA(str) io_WriteOutput(str, strlen(str))
 
 static inline i32 charGetByteCount(char c){
@@ -71,9 +83,18 @@ static inline read_result createFromChar32(wchar32 c){
 }
 
 i64 io_GetFileSize(const char *filePath);
-i64 io_FileRead(const char *filePath, char *destBuffer, u32 maxBufferSize);
-i64 io_FileWrite(const char *destPath, char *string, u32 size);
+i64 io_ReadWholeFile(const char *filePath, char *destBuffer, u32 maxBufferSize);
+i64 io_WriteWholeFile(const char *destPath, char *string, u32 size);
 
-u32 io_PrintOutputFormated(const char *format, ...);
+fHandle io_FileOpenForWrite(const char *path);
+fHandle io_FileOpenForRead(const char *path);
+
+i64 io_ReadFile(fHandle f, char *destBuffer, u32 maxBufferSize);
+i64 io_WriteFile(fHandle f, char *string, u32 size);
+
+u32 io_PrintOutputFormatedF(fHandle f, const char *format, ...);
+
+#define io_WriteOutput(src, size) io_WriteFile(STDOUT, src, size)
+#define io_PrintOutputFormated(format, ...) io_PrintOutputFormatedF(STDOUT, format, ## __VA_ARGS__)
 
 #endif /* SYS_IO_H */

@@ -315,6 +315,7 @@ void ConcatStringsExU32(string_u32 *dest, const string_u32 *src, u32 startOffset
     char *fromToken = (char*)(src->tokenId + startOffset);
 
     u32 len = src->len - startOffset - endOffset;
+    if(src->len < startOffset + endOffset) return;
 
     while(dest->len + src->len >= dest->maxSize) doubleSizeU32(dest);
     
