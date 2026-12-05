@@ -18,6 +18,9 @@ ProgramDir="$RootDir"
 
 OutputExe="$BuildDir/$Program"
 
+$EnumToStrSrc = "$CodeDir/tools/enumtostr.c"
+$EnumToStrBin = "$BuildDir/enumtostr"
+
 mkdir "$BuildDir" 2> /dev/null
 mkdir "$BinDir" 2> /dev/null
 mkdir "$ObjDir" 2> /dev/null
@@ -40,16 +43,32 @@ Sources=(
     "string/syntax.c"
 )
 
+TempSrc="$BuildDir/temp.c"
+
 IncludeDirs=(
     "."
 )
 
 Flags=(
     "-masm=intel"
-    "-g"
-    "-DDEBUG"
     "-DUNIX"
     "-std=c2x"
+
+    "-Wall"
+    "-Wextra"
+    "-pedantic"
+    "-Wno-duplicate-decl-specifier"
+    "-Wno-enum-conversion"
+    "-Wno-unused-parameter"
+)
+
+FlagsDebug=(
+    "-g"
+    "-DDEBUG"
+)
+
+FlagsProd=(
+    "-O2"
 )
 
 i=0
@@ -64,12 +83,30 @@ for src in ${IncludeDirs[@]}; do
     i=`expr $i + 1`
 done
 
+if [ $mode == "build" -o $mode == "buildP" -o $mode == "full" ];
+then
+    rm "$TempSrc" -f | /dev/null
+
+    $EnumToStrBin "$CodeBin/res/command_types.h" "$TempSrc" "command_key"
+    $EnumToStrBin "$CodeBin/res/command_types.h" "$TempSrc" "command_type"
+fi
+
 if [ $mode == "build" -o $mode == "full" ]
 then
-    $gccPath ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} -o $OutputExe
+    $gccPath ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsProd[@]} -o $OutputExe
+fi
+
+if [ $mode == "buildP"]
+then
+    $gccPath ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsDebug[@]} -o $OutputExe
 fi
 
 if [ $mode == "run"  -o  $mode == "full" ]
 then
     $OutputExe
+fi
+
+if [ $mode == "buildTools" ]
+then
+    gcc "$EnumToStrSrc" "$IncludeFlags" "$Flags" "$FlagsProd" -o "$EnumToStrBin"
 fi
