@@ -68,6 +68,19 @@ static command_type parser_ParseCommand(read_result rr){
 
         case CTRL_KEY('l'): return KEY_CTRL_L;
 
+        case CTRL_KEY('a'): return KEY_CTRL_A;
+        case CTRL_KEY('b'): return KEY_CTRL_B;
+        case CTRL_KEY('d'): return KEY_CTRL_D;
+        case CTRL_KEY('k'): return KEY_CTRL_K;
+        case CTRL_KEY('x'): return KEY_CTRL_X;
+        case CTRL_KEY('y'): return KEY_CTRL_Y;
+        case CTRL_KEY('z'): return KEY_CTRL_Z;
+
+        case CTRL_KEY('\\'): return KEY_CTRL_BACKSLASH;
+        case CTRL_KEY(']'): return KEY_CTRL_RIGHT_BRACKET;
+        case CTRL_KEY('^'): return KEY_CTRL_CARET;
+        case CTRL_KEY('_'): return KEY_CTRL_UNDERSCORE;
+
         case CTRL_KEY('w'): return KEY_CTRL_W;
         case '\b': // Backspace (or ctrl + h)
             return KEY_CTRL_H;
@@ -79,6 +92,7 @@ static command_type parser_ParseCommand(read_result rr){
         case '\t': return KEY_TAB;
 
         case '\x1b':{
+            if(rr.size == 1) return KEY_ESCAPE;
             switch(rr.bytes[2]){
                 case 'A':
                 case 'a':

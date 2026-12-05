@@ -24,6 +24,20 @@ typedef enum command_key{
 
     KEY_CTRL_L,
 
+    KEY_CTRL_A,
+    KEY_CTRL_B,
+    KEY_CTRL_D,
+    KEY_CTRL_K,
+    KEY_CTRL_X,
+    KEY_CTRL_Y,
+    KEY_CTRL_Z,
+
+    KEY_CTRL_BACKSLASH,
+    KEY_CTRL_RIGHT_BRACKET,
+    KEY_CTRL_CARET,
+    KEY_CTRL_UNDERSCORE,
+
+    KEY_ESCAPE,
     KEY_DELETE,
     KEY_NEWLINE,
     KEY_CARRIAGE,
