@@ -1,7 +1,52 @@
 #include "input_parser.h"
 #include "main.h"
 
-command_type parser_ParseCommand(read_result rr){
+#include <stdio.h>
+#include <ctype.h>
+
+static char *trim_whitespace(char *str){
+    char *end;
+
+    while(isspace((u8)*str)) str++;
+
+    if(*str == 0) return str;
+
+    end = str + strlen(str) - 1;
+    while(end > str && isspace((u8)*end)) end--;
+    end[1] = '\0';
+
+    return str;
+}
+
+void parseConfigFile(const char *config){
+    FILE *f = fopen(config, "r");
+    if(f == NULL) Die("Error parsing config file %s", config);
+
+    char readBuffer[256];
+
+    char *strt = NULL;
+    while(fgets(readBuffer, sizeof(readBuffer), f)){
+        // key : command
+        char *firstWord = strtok_r(readBuffer, ":", &strt);
+        char *secondWord = strtok_r(NULL, "\n", &strt);
+
+        firstWord = trim_whitespace(firstWord);
+        secondWord = trim_whitespace(secondWord);
+        for(size_t i = 0; i < KEYBIND_COUNT; i++){
+            if(!strcmp(firstWord, command_key_str[i])){
+                for(size_t j = 0; j < COMMAND_COUNT; j++){
+                    if(!strcmp(secondWord, command_type_str[j])){
+                        loaded_keybind[i] = j;
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+    }
+}
+
+static command_type parser_ParseCommand(read_result rr){
     switch(rr.bytes[0]){
         case CTRL_KEY('c'): // Ctrl+c and ctrl+v is managed by the console host for now
         case CTRL_KEY('v'):
@@ -20,6 +65,8 @@ command_type parser_ParseCommand(read_result rr){
         case CTRL_KEY('f'): return KEY_CTRL_F;
         case CTRL_KEY('u'): return KEY_CTRL_U;
         case CTRL_KEY('r'): return KEY_CTRL_R;
+
+        case CTRL_KEY('l'): return KEY_CTRL_L;
 
         case CTRL_KEY('w'): return KEY_CTRL_W;
         case '\b': // Backspace (or ctrl + h)

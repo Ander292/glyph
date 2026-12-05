@@ -22,5 +22,9 @@ typedef struct parser_result{
 } parser_result;
 
 parser_result parser_ParseInput(read_result rr);
+void parseConfigFile(const char *config);
+
+extern const char* const command_key_str[];
+extern const char* const command_type_str[];
 
 #endif /* INPUT_PARSER_H */

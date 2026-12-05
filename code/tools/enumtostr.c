@@ -52,7 +52,7 @@ i32 main(i32 argc, char *argv[]){
         }
         fseek(out, 0, SEEK_SET);
 
-        setvbuf(out, NULL, _IONBF, 0);
+        //setvbuf(out, NULL, _IONBF, 0);
         //setvbuf(inp, NULL, _IONBF, 0);
 
         time_t t = time(NULL);

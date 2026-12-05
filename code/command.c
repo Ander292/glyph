@@ -11,13 +11,13 @@ static int oldEditorIndex = 0;
 static void executeCommand(command_type ct){
     switch(ct){
         case COMMAND_QUIT: {
-            for(u32 BufferIndex = 0; BufferIndex < EDITOR_STATE_COUNT; BufferIndex++){
+            for(u32 BufferIndex = 0; BufferIndex < EDITOR_STATE_COUNT - 1; BufferIndex++){
                 editor_state *focusedState = &GLOBAL_STRUCT_NAME.states[BufferIndex];
                 SET_EDITOR_ID(BufferIndex);
                 if(TEST_FLAG(focusedState->Flags, FLAG_INITIALIZED)){
                     if(TEST_FLAG_LOCAL(FLAG_DIRTY)){
 
-                        postEditorMessage(2*messageDurationDefault, "Unsaved changes (%u). Quit? (Yes, No, Save)", BufferIndex);
+                        postEditorMessage(2*messageDurationDefault, "Unsaved changes (Buffer: %u). Quit? (Yes, No, Save)", BufferIndex);
                         while(1){
                             editorRefreshScreen();
                             read_result rr = io_ReadConsoleInput();

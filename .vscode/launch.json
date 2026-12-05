@@ -8,7 +8,7 @@
             "name": "(gdb) Debugger Launch",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/enumtostr.exe",
+            "program": "${workspaceFolder}/build/glyph.exe",
             "args": [
                 //"C:\\Users\\Korisnik\\Desktop\\test.txt"
                 //"C:\\Users\\Korisnik\\test.txt"
@@ -17,9 +17,9 @@
                 //"lmao.txt"
                 // "test.txt"
                 //"code/main.c"
-                "code/res/command_types.h",
-                "build/out.c",
-                "command_key"
+                // "code/res/command_types.h",
+                // "build/out.c",
+                // "command_key"
             ],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",

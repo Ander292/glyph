@@ -610,9 +610,10 @@ int main(int argc, char *argv[]){
     postEditorMessage(messageDurationDefault, "Ctrl+e to open help");
 
     createLocalEditorState(0);
-    resetKeybinds();
 
     setCursorPossition(0, 0);
+    parseConfigFile("config.ini");
+    resetKeybinds();
 
     if(argc > 1){
         strncpy(EC.File, argv[1], sizeof(EC.File));

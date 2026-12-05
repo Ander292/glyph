@@ -62,7 +62,8 @@ $IncludeFlags = $IncludeFlags | ForEach-Object { "-I$CodeDir" + "$_" }
 # echo $IncludeFlags
 
 if($mode -eq "build" -OR $mode -eq "buildP" -OR $mode -eq "full"){
-    rm "$TempSrc" | Out-Null
+    Remove-Item "$TempSrc" -Force -ErrorAction SilentlyContinue | Out-Null
+    
     & $EnumToStrBin "$CodeDir/res/command_types.h" "$TempSrc" "command_key"
     & $EnumToStrBin "$CodeDir/res/command_types.h" "$TempSrc" "command_type"
 }

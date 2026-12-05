@@ -22,6 +22,8 @@ typedef enum command_key{
     KEY_CTRL_W,
     KEY_CTRL_H, // KEY_BACKSPACE, 127
 
+    KEY_CTRL_L,
+
     KEY_DELETE,
     KEY_NEWLINE,
     KEY_CARRIAGE,
@@ -55,9 +57,8 @@ typedef enum command_key{
     KEY_ALT_RIGHT_ARROW,
     KEY_ALT_LEFT_ARROW,
 
-    COUNT_OF_KEYBINDS
+    KEYBIND_COUNT
 } command_key;
-extern const char* const command_key_str[];
 
 typedef enum command_type{
     COMMAND_NEUTRAL,
@@ -104,15 +105,27 @@ typedef enum command_type{
     COMMAND_MOVE_ROW_UP,
     COMMAND_MOVE_ROW_DOWN,
     COMMAND_NEXT_BUFFER,
-    COMMAND_PREV_BUFFER
+    COMMAND_PREV_BUFFER,
+    
+    COMMAND_COUNT
 } command_type;
-extern const char* const command_type_str[];
 
-extern const command_type default_keybind[COUNT_OF_KEYBINDS];
-extern command_type keybind[COUNT_OF_KEYBINDS];
+extern const command_type default_keybind[KEYBIND_COUNT];
+extern command_type keybind[KEYBIND_COUNT];
+extern command_type loaded_keybind[KEYBIND_COUNT];
+
+static inline void resetKeybindsToDefault(){
+    memcpy(keybind, default_keybind, KEYBIND_COUNT * sizeof(command_type));
+}
 
 static inline void resetKeybinds(){
-    memcpy(keybind, default_keybind, COUNT_OF_KEYBINDS * sizeof(command_type));
+    for(size_t i = 0; i < KEYBIND_COUNT; i++){
+        if(loaded_keybind[i]){
+            keybind[i] = loaded_keybind[i];
+        }else{
+            keybind[i] = default_keybind[i];
+        }
+    }
 }
 
 static inline void resetKeybind(command_key key){
@@ -120,12 +133,12 @@ static inline void resetKeybind(command_key key){
 }
 
 static inline command_type translateCommandKey(command_key key){
-    if(key >= COUNT_OF_KEYBINDS) return (command_type)0;
+    if(key >= KEYBIND_COUNT) return (command_type)0;
     return keybind[key];
 }
 
 static inline void assignKeybind(command_key key, command_type command){
-    if(key >= COUNT_OF_KEYBINDS) return;
+    if(key >= KEYBIND_COUNT) return;
     keybind[key] = command;
 }
 

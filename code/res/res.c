@@ -138,7 +138,7 @@ const char helpFull[] =
 ;
 const u64 helpFullLength = sizeof(helpFull);
 
-const command_type default_keybind[COUNT_OF_KEYBINDS] = {
+const command_type default_keybind[KEYBIND_COUNT] = {
     [KEY_CTRL_Q] = COMMAND_QUIT,
     [KEY_CTRL_E] = COMMAND_OPEN_HELP,
     [KEY_CTRL_S] = COMMAND_SAVE,
@@ -184,4 +184,5 @@ const command_type default_keybind[COUNT_OF_KEYBINDS] = {
     [KEY_ALT_LEFT_ARROW] = COMMAND_PREV_BUFFER
 };
 
-command_type keybind[COUNT_OF_KEYBINDS];
+command_type keybind[KEYBIND_COUNT];
+command_type loaded_keybind[KEYBIND_COUNT];
