@@ -250,4 +250,50 @@ i64 io_GetFileSize(const char *filePath){
     return (i64)((u64)fi.nFileSizeLow | ((u64)fi.nFileSizeHigh << 32));
 }
 
+static inline bool32 isValidDir(const char *path){
+    DWORD attributes = GetFileAttributesA(path);
+    return (attributes != INVALID_FILE_ATTRIBUTES) &&
+           (attributes & FILE_ATTRIBUTE_DIRECTORY) ? true : false;
+}
+
+i32 dirCreate(const char *path){
+    if(CreateDirectoryA(path, NULL) != 0) return 0;
+    return 1;
+}
+
+i32 dirCreateR(const char *path){
+    char tmpBuffer[512];
+    size_t len = strlen(path);
+
+    if(len == 0 || len >= sizeof(tmpBuffer)) return 1;
+
+    memcpy(tmpBuffer, path, len + 1);
+
+    /* Strip trailing separators, but keep a drive root like "C:\" */
+    while(len > 1 && (tmpBuffer[len - 1] == '\\' || tmpBuffer[len - 1] == '/') &&
+          !(len == 3 && tmpBuffer[1] == ':')){
+        tmpBuffer[--len] = '\0';
+    }
+
+    i32 err = 0;
+
+    /* Walk every component and create it before descending further */
+    for(char *p = tmpBuffer + 1; *p; p++){
+        if(*p == '\\' || *p == '/'){
+            char separator = *p;
+            *p = '\0';
+            if(!isValidDir(tmpBuffer)){
+                if(dirCreate(tmpBuffer) != 0) err = (i32)(p - tmpBuffer);
+            }
+            *p = separator;
+        }
+    }
+
+    if(!isValidDir(tmpBuffer)){
+        if(dirCreate(tmpBuffer) != 0) err = (i32)len;
+    }
+
+    return err;
+}
+
 #endif

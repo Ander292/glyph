@@ -94,6 +94,9 @@ i64 io_WriteFile(fHandle f, char *string, u32 size);
 
 u32 io_PrintOutputFormatedF(fHandle f, const char *format, ...);
 
+i32 dirCreate(const char *path);
+i32 dirCreateR(const char *path);
+
 #define io_WriteOutput(src, size) io_WriteFile(STDOUT, src, size)
 #define io_PrintOutputFormated(format, ...) io_PrintOutputFormatedF(STDOUT, format, ## __VA_ARGS__)
 

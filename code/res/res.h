@@ -11,4 +11,7 @@ extern const char * const EndLine[];
 extern const char helpFull[];
 extern const u64 helpFullLength;
 
+extern const char defaultConfig[];
+extern const u64 defaultConfigLength;
+
 #endif

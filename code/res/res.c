@@ -29,73 +29,73 @@ const u32 keyword_token_count = ARRAY_COUNT(keyword_token);
 
 static const keyword keyword_syntax_c[] = {
     // PREPROCESSOR
-        {U"#define", KTYPE_PREPROCESOR},
-        {U"#include", KTYPE_PREPROCESOR},
-        {U"#undef", KTYPE_PREPROCESOR},
-        {U"#if", KTYPE_PREPROCESOR},
-        {U"#ifdef", KTYPE_PREPROCESOR},
-        {U"#ifndef", KTYPE_PREPROCESOR},
-        {U"#else", KTYPE_PREPROCESOR},
-        {U"#elif", KTYPE_PREPROCESOR},
-        {U"#region", KTYPE_PREPROCESOR},
-        {U"#endregion", KTYPE_PREPROCESOR},
-        {U"#pragma", KTYPE_PREPROCESOR},
-        {U"#endif", KTYPE_PREPROCESOR},
-        {U"#warning", KTYPE_PREPROCESOR},
-        {U"#error", KTYPE_PREPROCESOR},
-        // BASIC SYNTAX
-        {U"while", KTYPE_BASIC_SYNTAX},
-        {U"for", KTYPE_BASIC_SYNTAX},
-        {U"if", KTYPE_BASIC_SYNTAX},
-        {U"else", KTYPE_BASIC_SYNTAX},
-        {U"switch", KTYPE_BASIC_SYNTAX},
-        {U"case", KTYPE_BASIC_SYNTAX},
-        {U"default", KTYPE_BASIC_SYNTAX},
-        {U"return", KTYPE_BASIC_SYNTAX},
-        {U"break", KTYPE_BASIC_SYNTAX},
-        {U"continue", KTYPE_BASIC_SYNTAX},
-        {U"struct", KTYPE_BASIC_SYNTAX},
-        {U"class", KTYPE_BASIC_SYNTAX},
-        // STORAGE
-        {U"int", KTYPE_STORAGE},
-        {U"short", KTYPE_STORAGE},
-        {U"char", KTYPE_STORAGE},
-        {U"long", KTYPE_STORAGE},
-        {U"unsigned", KTYPE_STORAGE},
-        {U"signed", KTYPE_STORAGE},
-        {U"static", KTYPE_STORAGE},
-        {U"void", KTYPE_STORAGE},
-        {U"float", KTYPE_STORAGE},
-        {U"double", KTYPE_STORAGE},
-        {U"inline", KTYPE_STORAGE},
-        {U"auto", KTYPE_STORAGE},
-        {U"const", KTYPE_STORAGE},
-        {U"int8", KTYPE_STORAGE},
-        {U"int16", KTYPE_STORAGE},
-        {U"int32", KTYPE_STORAGE},
-        {U"int64", KTYPE_STORAGE},
-        {U"uint8", KTYPE_STORAGE},
-        {U"uint16", KTYPE_STORAGE},
-        {U"uint32", KTYPE_STORAGE},
-        {U"uint64", KTYPE_STORAGE},
-        {U"int8_t", KTYPE_STORAGE},
-        {U"int16_t", KTYPE_STORAGE},
-        {U"int32_t", KTYPE_STORAGE},
-        {U"int64_t", KTYPE_STORAGE},
-        {U"uint8_t", KTYPE_STORAGE},
-        {U"uint16_t", KTYPE_STORAGE},
-        {U"uint32_t", KTYPE_STORAGE},
-        {U"uint64_t", KTYPE_STORAGE},
-        {U"size_t", KTYPE_STORAGE},
-        {U"ssize_t", KTYPE_STORAGE},
-        {U"i8", KTYPE_STORAGE},
-        {U"i16", KTYPE_STORAGE},
-        {U"i32", KTYPE_STORAGE},
-        {U"i64", KTYPE_STORAGE},
-        {U"u8", KTYPE_STORAGE},
-        {U"u16", KTYPE_STORAGE},
-        {U"u32", KTYPE_STORAGE},
-        {U"u64", KTYPE_STORAGE}
+    {U"#define", KTYPE_PREPROCESOR},
+    {U"#include", KTYPE_PREPROCESOR},
+    {U"#undef", KTYPE_PREPROCESOR},
+    {U"#if", KTYPE_PREPROCESOR},
+    {U"#ifdef", KTYPE_PREPROCESOR},
+    {U"#ifndef", KTYPE_PREPROCESOR},
+    {U"#else", KTYPE_PREPROCESOR},
+    {U"#elif", KTYPE_PREPROCESOR},
+    {U"#region", KTYPE_PREPROCESOR},
+    {U"#endregion", KTYPE_PREPROCESOR},
+    {U"#pragma", KTYPE_PREPROCESOR},
+    {U"#endif", KTYPE_PREPROCESOR},
+    {U"#warning", KTYPE_PREPROCESOR},
+    {U"#error", KTYPE_PREPROCESOR},
+    // BASIC SYNTAX
+    {U"while", KTYPE_BASIC_SYNTAX},
+    {U"for", KTYPE_BASIC_SYNTAX},
+    {U"if", KTYPE_BASIC_SYNTAX},
+    {U"else", KTYPE_BASIC_SYNTAX},
+    {U"switch", KTYPE_BASIC_SYNTAX},
+    {U"case", KTYPE_BASIC_SYNTAX},
+    {U"default", KTYPE_BASIC_SYNTAX},
+    {U"return", KTYPE_BASIC_SYNTAX},
+    {U"break", KTYPE_BASIC_SYNTAX},
+    {U"continue", KTYPE_BASIC_SYNTAX},
+    {U"struct", KTYPE_BASIC_SYNTAX},
+    {U"class", KTYPE_BASIC_SYNTAX},
+    // STORAGE
+    {U"int", KTYPE_STORAGE},
+    {U"short", KTYPE_STORAGE},
+    {U"char", KTYPE_STORAGE},
+    {U"long", KTYPE_STORAGE},
+    {U"unsigned", KTYPE_STORAGE},
+    {U"signed", KTYPE_STORAGE},
+    {U"static", KTYPE_STORAGE},
+    {U"void", KTYPE_STORAGE},
+    {U"float", KTYPE_STORAGE},
+    {U"double", KTYPE_STORAGE},
+    {U"inline", KTYPE_STORAGE},
+    {U"auto", KTYPE_STORAGE},
+    {U"const", KTYPE_STORAGE},
+    {U"int8", KTYPE_STORAGE},
+    {U"int16", KTYPE_STORAGE},
+    {U"int32", KTYPE_STORAGE},
+    {U"int64", KTYPE_STORAGE},
+    {U"uint8", KTYPE_STORAGE},
+    {U"uint16", KTYPE_STORAGE},
+    {U"uint32", KTYPE_STORAGE},
+    {U"uint64", KTYPE_STORAGE},
+    {U"int8_t", KTYPE_STORAGE},
+    {U"int16_t", KTYPE_STORAGE},
+    {U"int32_t", KTYPE_STORAGE},
+    {U"int64_t", KTYPE_STORAGE},
+    {U"uint8_t", KTYPE_STORAGE},
+    {U"uint16_t", KTYPE_STORAGE},
+    {U"uint32_t", KTYPE_STORAGE},
+    {U"uint64_t", KTYPE_STORAGE},
+    {U"size_t", KTYPE_STORAGE},
+    {U"ssize_t", KTYPE_STORAGE},
+    {U"i8", KTYPE_STORAGE},
+    {U"i16", KTYPE_STORAGE},
+    {U"i32", KTYPE_STORAGE},
+    {U"i64", KTYPE_STORAGE},
+    {U"u8", KTYPE_STORAGE},
+    {U"u16", KTYPE_STORAGE},
+    {U"u32", KTYPE_STORAGE},
+    {U"u64", KTYPE_STORAGE}
 };
 
 const syntax syntax_c = {
@@ -136,7 +136,46 @@ const char helpFull[] =
 
         "\tr -> read-only mode\r\r"
 ;
-const u64 helpFullLength = sizeof(helpFull);
+const u64 helpFullLength = sizeof(helpFull) - 1;
+
+const char defaultConfig[] =
+    "KEY_CTRL_Q : COMMAND_QUIT\n"
+    "KEY_CTRL_E : COMMAND_OPEN_HELP\n"
+    "KEY_CTRL_S : COMMAND_SAVE\n"
+    "KEY_CTRL_O : COMMAND_LOAD\n"
+    "KEY_CTRL_N : COMMAND_SHOWNUMBER_TOGGLE\n"
+    "KEY_CTRL_T : COMMAND_SHOWHEADER_TOGGLE\n"
+    "KEY_CTRL_P : COMMAND_SYNTAX\n"
+    "KEY_CTRL_G : COMMAND_GOTO_LINE\n"
+    "KEY_CTRL_F : COMMAND_FIND\n"
+    "KEY_CTRL_U : COMMAND_SWITCH_CHARSET\n"
+    "KEY_CTRL_R : COMMAND_TOGGLE_READONLY\n"
+    "KEY_CTRL_W : COMMAND_REMOVE_WORD_LEFT\n"
+    "KEY_CTRL_H : COMMAND_REMOVE_WORD_LEFT\n"
+    "KEY_BACKSPACE : COMMAND_BACKSPACE\n"
+    "KEY_CARRIAGE : COMMAND_NEWLINE\n"
+    "KEY_TAB : COMMAND_TAB\n"
+    "KEY_UP_ARROW : COMMAND_UP\n"
+    "KEY_LEFT_ARROW : COMMAND_LEFT\n"
+    "KEY_RIGHT_ARROW : COMMAND_RIGHT\n"
+    "KEY_DOWN_ARROW : COMMAND_DOWN\n"
+    "KEY_PAGEUP : COMMAND_PAGEUP\n"
+    "KEY_PAGEDOWN : COMMAND_PAGEDOWN\n"
+    "KEY_INSERT : COMMAND_INSERT\n"
+    "KEY_HOME : COMMAND_HOME\n"
+    "KEY_END : COMMAND_END\n"
+    "KEY_DELETE : COMMAND_DELETE\n"
+    "KEY_CTRL_DELETE : COMMAND_REMOVE_WORD_RIGHT\n"
+    "KEY_CTRL_UP_ARROW : COMMAND_OFFSET_UP\n"
+    "KEY_CTRL_DOWN_ARROW : COMMAND_OFFSET_DOWN\n"
+    "KEY_CTRL_RIGHT_ARROW : COMMAND_SKIP_WORD_RIGHT\n"
+    "KEY_CTRL_LEFT_ARROW : COMMAND_SKIP_WORD_LEFT\n"
+    "KEY_ALT_UP_ARROW : COMMAND_MOVE_ROW_UP\n"
+    "KEY_ALT_DOWN_ARROW : COMMAND_MOVE_ROW_DOWN\n"
+    "KEY_ALT_RIGHT_ARROW : COMMAND_NEXT_BUFFER\n"
+    "KEY_ALT_LEFT_ARROW : COMMAND_PREV_BUFFER\n"
+;
+const u64 defaultConfigLength = sizeof(defaultConfig) - 1;
 
 const command_type default_keybind[KEYBIND_COUNT] = {
     [KEY_CTRL_Q] = COMMAND_QUIT,

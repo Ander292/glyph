@@ -13,6 +13,8 @@ static global_editor_state E = {0};
 static string_a GlobalWriteBuffer = {0};
 static console_info GlobalConsoleInfo = {0};
 
+//char configFilePath[512] = {0};
+
 static string_a *editorPromtHeader(char *promt);
 static inline bool32 deleteLocalEditorState(u8 ind);
 static bool32 createLocalEditorState(u8 ind);
@@ -596,6 +598,19 @@ static string_a *editorPromtHeader(char *promt){
 }
 
 #include "command.c"
+
+static void loadAndParseConfigFile(){
+    char configPath[512];
+    
+    const char *homePath = getenv("HOME");
+    snprintf(configPath, sizeof(configPath)-1, "%s/.glyph/");
+    strncpy(configPath, configPath, sizeof(configPath)-1);
+    configPath[sizeof(configPath)-1] = 0;
+
+    dirCreate(configPath);
+    strncat(configPath, "input_config.ini", sizeof(configPath)-1);
+
+}
 
 int main(int argc, char *argv[]){
     term_PrepareConsole();

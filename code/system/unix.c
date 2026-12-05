@@ -161,4 +161,46 @@ i64 io_GetFileSize(const char *filePath){
     return Result;
 }
 
+static inline bool32 isValidDir(const char *path){
+    struct stat st;
+    if(stat(path, &st) != 0) return false;
+    return S_ISDIR(st.st_mode) ? true : false;
+}
+
+i32 dirCreate(const char *path){
+    if(mkdir(path, 0755) == 0) return 0;
+    return 1;
+}
+
+i32 dirCreateR(const char *path){
+    char tmpBuffer[512];
+    size_t len = strlen(path);
+
+    if(len == 0 || len >= sizeof(tmpBuffer)) return 1;
+
+    memcpy(tmpBuffer, path, len + 1);
+
+    /* Strip trailing separators, but keep a lone root "/" */
+    while(len > 1 && tmpBuffer[len - 1] == '/') tmpBuffer[--len] = '\0';
+
+    i32 err = 0;
+
+    /* Walk every component and create it before descending further */
+    for(char *p = tmpBuffer + 1; *p; p++){
+        if(*p == '/'){
+            *p = '\0';
+            if(!isValidDir(tmpBuffer)){
+                if(mkdir(tmpBuffer, 0755) != 0) err = (i32)(p - tmpBuffer);
+            }
+            *p = '/';
+        }
+    }
+
+    if(!isValidDir(tmpBuffer)){
+        if(mkdir(tmpBuffer, 0755) != 0) err = (i32)len;
+    }
+
+    return err;
+}
+
 #endif /* UNIX_C */
