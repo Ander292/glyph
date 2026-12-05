@@ -18,8 +18,8 @@ ProgramDir="$RootDir"
 
 OutputExe="$BuildDir/$Program"
 
-$EnumToStrSrc = "$CodeDir/tools/enumtostr.c"
-$EnumToStrBin = "$BuildDir/enumtostr"
+EnumToStrSrc="$CodeDir/tools/enumtostr.c"
+EnumToStrBin="$BuildDir/enumtostr"
 
 mkdir "$BuildDir" 2> /dev/null
 mkdir "$BinDir" 2> /dev/null
@@ -83,9 +83,9 @@ for src in ${IncludeDirs[@]}; do
     i=`expr $i + 1`
 done
 
-if [ $mode == "build" -o $mode == "buildP" -o $mode == "full" ];
+if [ $mode == "build" -o $mode == "buildP" -o $mode == "full" ]
 then
-    rm "$TempSrc" -f | /dev/null
+    rm "$TempSrc" -f 2> /dev/null
 
     $EnumToStrBin "$CodeBin/res/command_types.h" "$TempSrc" "command_key"
     $EnumToStrBin "$CodeBin/res/command_types.h" "$TempSrc" "command_type"
@@ -108,5 +108,5 @@ fi
 
 if [ $mode == "buildTools" ]
 then
-    gcc "$EnumToStrSrc" "$IncludeFlags" "$Flags" "$FlagsProd" -o "$EnumToStrBin"
+    $gccPath "$EnumToStrSrc" "$IncludeFlags" "$Flags" "$FlagsProd" -o "$EnumToStrBin"
 fi
