@@ -6,7 +6,10 @@
 #define NOGDI
 
 #include <stdio.h>
+#include <io.h>
 #include <windows.h>
+#include <Shlobj.h>
+
 #include "res/escape.h"
 #include "types.h"
 #include "io.h"
@@ -250,18 +253,48 @@ i64 io_GetFileSize(const char *filePath){
     return (i64)((u64)fi.nFileSizeLow | ((u64)fi.nFileSizeHigh << 32));
 }
 
+bool32 io_FileExists(const char *path){
+    if(path == NULL || path[0] == '\0') return false;
+
+    DWORD attributes = GetFileAttributesA(path);
+    if(attributes == INVALID_FILE_ATTRIBUTES) return false;
+    if(attributes & FILE_ATTRIBUTE_DIRECTORY) return false;
+
+    /* _access mode 4 = read, 2 = write */
+    return _access(path, 4 | 2) == 0 ? true : false;
+}
+
+bool32 io_FileCreate(const char *path){
+    if(path == NULL || path[0] == '\0') return false;
+
+    HANDLE hFile = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_NEW,
+        FILE_ATTRIBUTE_NORMAL, NULL);
+
+    if(hFile == INVALID_HANDLE_VALUE){
+        DWORD error = GetLastError();
+        if(error != ERROR_FILE_EXISTS && error != ERROR_ALREADY_EXISTS) return false;
+
+        DWORD attributes = GetFileAttributesA(path);
+        if(attributes == INVALID_FILE_ATTRIBUTES) return false;
+        return (attributes & FILE_ATTRIBUTE_DIRECTORY) ? false : true;
+    }
+
+    CloseHandle(hFile);
+    return true;
+}
+
 static inline bool32 isValidDir(const char *path){
     DWORD attributes = GetFileAttributesA(path);
     return (attributes != INVALID_FILE_ATTRIBUTES) &&
            (attributes & FILE_ATTRIBUTE_DIRECTORY) ? true : false;
 }
 
-i32 dirCreate(const char *path){
+i32 io_DirCreate(const char *path){
     if(CreateDirectoryA(path, NULL) != 0) return 0;
     return 1;
 }
 
-i32 dirCreateR(const char *path){
+i32 io_DirCreateR(const char *path){
     char tmpBuffer[512];
     size_t len = strlen(path);
 
@@ -283,17 +316,33 @@ i32 dirCreateR(const char *path){
             char separator = *p;
             *p = '\0';
             if(!isValidDir(tmpBuffer)){
-                if(dirCreate(tmpBuffer) != 0) err = (i32)(p - tmpBuffer);
+                if(io_DirCreate(tmpBuffer) != 0) err = (i32)(p - tmpBuffer);
             }
             *p = separator;
         }
     }
 
     if(!isValidDir(tmpBuffer)){
-        if(dirCreate(tmpBuffer) != 0) err = (i32)len;
+        if(io_DirCreate(tmpBuffer) != 0) err = (i32)len;
     }
 
     return err;
+}
+
+bool32 io_GetHomeDir(char *outPath, size_t size){
+    wchar_t *wpath = NULL;
+    HRESULT hr = SHGetKnownFolderPath(&FOLDERID_Profile, KF_FLAG_CREATE, NULL, &wpath);
+    if(FAILED(hr)) return false;
+
+    int needed = WideCharToMultiByte(CP_UTF8, 0, wpath, -1, NULL, 0, NULL, NULL);
+    bool32 ok = false;
+    if(needed > 0 && (size_t)needed <= size){
+        WideCharToMultiByte(CP_UTF8, 0, wpath, -1, outPath, needed, NULL, NULL);
+        ok = true;
+    }
+    CoTaskMemFree(wpath);
+
+    return ok;
 }
 
 #endif

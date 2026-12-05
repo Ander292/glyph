@@ -139,6 +139,8 @@ const char helpFull[] =
 const u64 helpFullLength = sizeof(helpFull) - 1;
 
 const char defaultConfig[] =
+    "# Keybinds for glyph. Any key not defined here will be used for its default purpose\n"
+    "# Format <key> : <command>\n"
     "KEY_CTRL_Q : COMMAND_QUIT\n"
     "KEY_CTRL_E : COMMAND_OPEN_HELP\n"
     "KEY_CTRL_S : COMMAND_SAVE\n"

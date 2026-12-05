@@ -34,6 +34,12 @@ $IncludeDirs = @(
     "."
 )
 
+$LibFlags = @(
+    "-lOneCore"
+    "-luuid"
+    #"-lShell32"
+)
+
 $Flags = @(
     "-masm=intel"
     "-DWINDOWS"
@@ -63,16 +69,16 @@ $IncludeFlags = $IncludeFlags | ForEach-Object { "-I$CodeDir" + "$_" }
 
 if($mode -eq "build" -OR $mode -eq "buildP" -OR $mode -eq "full"){
     Remove-Item "$TempSrc" -Force -ErrorAction SilentlyContinue | Out-Null
-    
+
     & $EnumToStrBin "$CodeDir/res/command_types.h" "$TempSrc" "command_key"
     & $EnumToStrBin "$CodeDir/res/command_types.h" "$TempSrc" "command_type"
 }
 
 if($mode -eq "build" -OR $mode -eq "full"){
-    gcc $Sources "$TempSrc" $IncludeFlags $Flags $FlagsDebug "-o" "$OutPath"
+    gcc $Sources "$TempSrc" $IncludeFlags $Flags $FlagsDebug $LibFlags "-o" "$OutPath"
 }
 if($mode -eq "buildP"){
-    gcc $Sources "$TempSrc" $IncludeFlags $Flags $FlagsProd "-o" "$OutPath"
+    gcc $Sources "$TempSrc" $IncludeFlags $Flags $FlagsProd $LibFlags "-o" "$OutPath"
 }
 if($mode -eq "run" -OR $mode -eq "full"){
     if($endPath -eq ""){

@@ -89,13 +89,17 @@ i64 io_WriteWholeFile(const char *destPath, char *string, u32 size);
 fHandle io_FileOpenForWrite(const char *path);
 fHandle io_FileOpenForRead(const char *path);
 
+bool32 io_FileExists(const char *path);
+bool32 io_FileCreate(const char *path);
+bool32 io_GetHomeDir(char *outPath, size_t size);
+
 i64 io_ReadFile(fHandle f, char *destBuffer, u32 maxBufferSize);
 i64 io_WriteFile(fHandle f, char *string, u32 size);
 
 u32 io_PrintOutputFormatedF(fHandle f, const char *format, ...);
 
-i32 dirCreate(const char *path);
-i32 dirCreateR(const char *path);
+i32 io_DirCreate(const char *path);
+i32 io_DirCreateR(const char *path);
 
 #define io_WriteOutput(src, size) io_WriteFile(STDOUT, src, size)
 #define io_PrintOutputFormated(format, ...) io_PrintOutputFormatedF(STDOUT, format, ## __VA_ARGS__)

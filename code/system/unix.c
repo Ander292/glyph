@@ -161,18 +161,45 @@ i64 io_GetFileSize(const char *filePath){
     return Result;
 }
 
+bool32 io_FileExists(const char *path){
+    if(path == NULL || path[0] == '\0') return false;
+
+    struct stat st;
+    if(stat(path, &st) != 0) return false;
+    if(!S_ISREG(st.st_mode)) return false;
+
+    return access(path, R_OK | W_OK) == 0 ? true : false;
+}
+
+bool32 io_FileCreate(const char *path){
+    if(path == NULL || path[0] == '\0') return false;
+
+    int fd = open(path, O_CREAT | O_EXCL | O_WRONLY, 0644);
+    if(fd < 0){
+        if(errno != EEXIST) return false;
+
+        /* Already existing is fine, but an existing directory is not a file */
+        struct stat st;
+        if(stat(path, &st) != 0) return false;
+        return S_ISREG(st.st_mode) ? true : false;
+    }
+
+    close(fd);
+    return true;
+}
+
 static inline bool32 isValidDir(const char *path){
     struct stat st;
     if(stat(path, &st) != 0) return false;
     return S_ISDIR(st.st_mode) ? true : false;
 }
 
-i32 dirCreate(const char *path){
+i32 io_DirCreate(const char *path){
     if(mkdir(path, 0755) == 0) return 0;
     return 1;
 }
 
-i32 dirCreateR(const char *path){
+i32 io_DirCreateR(const char *path){
     char tmpBuffer[512];
     size_t len = strlen(path);
 
@@ -201,6 +228,17 @@ i32 dirCreateR(const char *path){
     }
 
     return err;
+}
+
+bool32 io_GetHomeDir(char *outPath, size_t size){
+    const char *homePath = getenv("$HOME");
+    if(homePath == 0) return false;
+    
+    size_t homePathLen = strlen(homePath);
+    memcpy(outPath, homePath, homePathLen);
+    outPath[homePathLen] = 0;
+
+    return true;
 }
 
 #endif /* UNIX_C */

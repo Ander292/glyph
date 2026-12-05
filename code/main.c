@@ -13,7 +13,7 @@ static global_editor_state E = {0};
 static string_a GlobalWriteBuffer = {0};
 static console_info GlobalConsoleInfo = {0};
 
-//char configFilePath[512] = {0};
+char configPath[512] = {0};
 
 static string_a *editorPromtHeader(char *promt);
 static inline bool32 deleteLocalEditorState(u8 ind);
@@ -599,17 +599,23 @@ static string_a *editorPromtHeader(char *promt){
 
 #include "command.c"
 
-static void loadAndParseConfigFile(){
-    char configPath[512];
+static void loadAndParseConfigFile(){    
+    char homePath[256];
+    if(!io_GetHomeDir(homePath, sizeof(homePath))) Die("Cannot get homePath");
     
-    const char *homePath = getenv("HOME");
-    snprintf(configPath, sizeof(configPath)-1, "%s/.glyph/");
-    strncpy(configPath, configPath, sizeof(configPath)-1);
+    snprintf(configPath, sizeof(configPath)-1, "%s/.glyph/", homePath);
     configPath[sizeof(configPath)-1] = 0;
 
-    dirCreate(configPath);
+    io_DirCreate(configPath);
     strncat(configPath, "input_config.ini", sizeof(configPath)-1);
 
+    if(!io_FileExists(configPath)){
+        FILE *f = fopen(configPath, "wt");
+        fputs(defaultConfig, f);
+        fclose(f);
+    }
+
+    parseConfigFile(configPath);
 }
 
 int main(int argc, char *argv[]){
@@ -627,7 +633,7 @@ int main(int argc, char *argv[]){
     createLocalEditorState(0);
 
     setCursorPossition(0, 0);
-    parseConfigFile("config.ini");
+    loadAndParseConfigFile();
     resetKeybinds();
 
     if(argc > 1){
