@@ -57,6 +57,7 @@ typedef enum command_key{
 
     COUNT_OF_KEYBINDS
 } command_key;
+extern const char* const command_key_str[];
 
 typedef enum command_type{
     COMMAND_NEUTRAL,
@@ -105,6 +106,7 @@ typedef enum command_type{
     COMMAND_NEXT_BUFFER,
     COMMAND_PREV_BUFFER
 } command_type;
+extern const char* const command_type_str[];
 
 extern const command_type default_keybind[COUNT_OF_KEYBINDS];
 extern command_type keybind[COUNT_OF_KEYBINDS];
