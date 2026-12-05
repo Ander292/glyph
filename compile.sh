@@ -87,18 +87,18 @@ if [ $mode == "build" -o $mode == "buildP" -o $mode == "full" ]
 then
     rm "$TempSrc" -f 2> /dev/null
 
-    $EnumToStrBin "$CodeBin/res/command_types.h" "$TempSrc" "command_key"
-    $EnumToStrBin "$CodeBin/res/command_types.h" "$TempSrc" "command_type"
+    $EnumToStrBin "$CodeDir/res/command_types.h" "$TempSrc" "command_key"
+    $EnumToStrBin "$CodeDir/res/command_types.h" "$TempSrc" "command_type"
 fi
 
 if [ $mode == "build" -o $mode == "full" ]
 then
-    $gccPath ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsProd[@]} -o $OutputExe
+    $gccPath "$EnumToStrSrc" ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsProd[@]} -o $OutputExe
 fi
 
 if [ $mode == "buildP" ]
 then
-    $gccPath ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsDebug[@]} -o $OutputExe
+    $gccPath "$TempSrc" ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsDebug[@]} -o $OutputExe
 fi
 
 if [ $mode == "run"  -o  $mode == "full" ]

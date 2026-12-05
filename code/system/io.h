@@ -37,7 +37,8 @@ typedef struct console_info{
 typedef void* fHandle;
 #define STDOUT hStdout
 extern void* hStdout;
-#elif defined LINUX
+#elif defined UNIX
+#include <unistd.h>
 typedef int fHandle;
 #define STDOUT STDOUT_FILENO
 #else

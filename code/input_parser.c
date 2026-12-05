@@ -2,6 +2,7 @@
 #include "main.h"
 
 #include <stdio.h>
+#include <string.h>
 #include <ctype.h>
 
 static char *trim_whitespace(char *str){
@@ -24,14 +25,13 @@ void parseConfigFile(const char *config){
 
     char readBuffer[256];
 
-    char *strt = NULL;
     u32 lineCount = 0;
     while(fgets(readBuffer, sizeof(readBuffer), f)){
         if(readBuffer[0] == '#') continue;
 
         // key : command
-        char *firstWord = strtok_r(readBuffer, ":", &strt);
-        char *secondWord = strtok_r(NULL, "\n", &strt);
+        char *firstWord = strtok(readBuffer, ":");
+        char *secondWord = strtok(NULL, "\n");
         bool32 foundCommand = false, foundKeybind = false;
 
         if(firstWord == NULL || secondWord == NULL) continue;

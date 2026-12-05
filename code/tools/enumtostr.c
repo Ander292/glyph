@@ -3,12 +3,13 @@
  * char *<arrName>[] = { [enum] = "enum" };
  */
 
-#include "types.h"
+#include "../types.h"
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <time.h>
-#include <tchar.h>
+//#include <ctype.h>
 
 #define isNotSeparatorOrNull(c)  ((c) != 0 && (c) != ' ' && (c) != '\n' && (c) != '\t')
 #define INPUT_ARR_SIZE 4098

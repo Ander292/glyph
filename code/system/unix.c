@@ -93,7 +93,7 @@ static inline char readByte(){
 static inline i32 writen(int fd, const void *buffer, i32 len){
     i32 pos = 0;
     while(len){
-        i32 res = write(fd, buffer + pos, len, 0);
+        i32 res = write(fd, (char*)buffer + pos, len);
         if(res < 0){
             return len;
         }
@@ -115,21 +115,21 @@ i64 io_ReadFile(fHandle f, char *destBuffer, u32 maxBufferSize){
     return Feedback;
 }
 i64 io_WriteFile(fHandle f, char *string, u32 size){
-    uint32 Feedback = writen(f, string, size);
+    u32 Feedback = writen(f, string, size);
     if(Feedback == 0) return -1; //die("Fatal error writing to f %d", f);
 
     return Feedback;
 }
 
 fHandle io_FileOpenForWrite(const char *path){
-    int fd = open(destPath, O_CREAT | O_WRONLY | O_TRUNC, 0644);
-    if(f < 0) return -1; //die("Error crating file %s", destPath);
+    int fd = open(path, O_CREAT | O_WRONLY | O_TRUNC, 0644);
+    if(fd < 0) return -1; //die("Error crating file %s", destPath);
 
     return fd;
 }
 fHandle io_FileOpenForRead(const char *path){
-    int fd = open(filePath, O_RDONLY);
-    if(f < 0) return -1; //die("Error opening file %s", filePath);
+    int fd = open(path, O_RDONLY);
+    if(fd < 0) return -1; //die("Error opening file %s", filePath);
 
     return fd;
 }
@@ -138,7 +138,7 @@ i64 io_WriteWholeFile(const char *destPath, char *string, u32 size){
     int fd = io_FileOpenForWrite(destPath);
     
     i64 result = io_WriteFile(fd, string, size);
-    close(f);
+    close(fd);
 
     return result;
 }
@@ -147,7 +147,7 @@ i64 io_ReadWholeFile(const char *filePath, char *destBuffer, u32 maxBufferSize){
     int fd = io_FileOpenForRead(filePath);
     
     i64 result = io_ReadFile(fd, destBuffer, maxBufferSize);
-    close(f);
+    close(fd);
     
     return result;
 }
@@ -231,7 +231,7 @@ i32 io_DirCreateR(const char *path){
 }
 
 bool32 io_GetHomeDir(char *outPath, size_t size){
-    const char *homePath = getenv("$HOME");
+    const char *homePath = getenv("HOME");
     if(homePath == 0) return false;
     
     size_t homePathLen = strlen(homePath);
