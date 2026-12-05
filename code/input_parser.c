@@ -34,6 +34,8 @@ void parseConfigFile(const char *config){
         char *secondWord = strtok_r(NULL, "\n", &strt);
         bool32 foundCommand = false, foundKeybind = false;
 
+        if(firstWord == NULL || secondWord == NULL) continue;
+       
         firstWord = trim_whitespace(firstWord);
         secondWord = trim_whitespace(secondWord);
         for(size_t i = 0; i < KEYBIND_COUNT; i++){

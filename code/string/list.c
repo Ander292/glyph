@@ -136,7 +136,7 @@ void ClearList(string_list *list){
 }
 
 void ListCreateLineAtIndex(string_list *list, u32 index, const char *str, u32 size){
-    string *line;
+    string *line = NULL;
     switch(list->type){
         case LIST_TYPE_ASCII: 
             line = (string*)BufferCreateFromStringA(str, size);
