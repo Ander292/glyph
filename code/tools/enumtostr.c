@@ -35,16 +35,16 @@ i32 main(i32 argc, char *argv[]){
 
         
         /* Opening files */
-        FILE *inp = fopen64(inPath, "rt");
+        FILE *inp = fopen(inPath, "rt");
         if(inp == NULL){
             perror("Error opening input file");
             exit(1);
         }
         //if(io_GetFileSize(outPath) == -1) writeHeader = true;
         
-        FILE *out = fopen64(outPath, "r+t");
+        FILE *out = fopen(outPath, "r+t");
         if(out == NULL){
-            out = fopen64(outPath, "wt");
+            out = fopen(outPath, "wt");
             if(out == NULL){
                 perror("Error opening output file");
                 exit(1);
@@ -141,7 +141,8 @@ i32 main(i32 argc, char *argv[]){
 
         fputc('}', out);fputc(';', out);
 
-        fcloseall();
+        fclose(inp);
+        fclose(out);
     }
 
     return 0;

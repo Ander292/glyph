@@ -108,5 +108,5 @@ fi
 
 if [ $mode == "buildTools" ]
 then
-    $gccPath "$EnumToStrSrc" "$IncludeFlags" "$Flags" "$FlagsProd" -o "$EnumToStrBin"
+    $gccPath "$EnumToStrSrc" ${IncludeFlags[@]} ${Flags[@]} ${FlagsProd[@]} -o "$EnumToStrBin"
 fi
