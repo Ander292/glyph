@@ -96,7 +96,7 @@ then
     $gccPath ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsProd[@]} -o $OutputExe
 fi
 
-if [ $mode == "buildP"]
+if [ $mode == "buildP" ]
 then
     $gccPath ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsDebug[@]} -o $OutputExe
 fi
