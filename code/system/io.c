@@ -18,6 +18,8 @@ static inline void universalCheck(char character, u32 *byteCountAdr){
 #include "win32.c"
 #elif defined UNIX
 #include "unix.c"
+#else
+#warning "Platform not defined"
 #endif
 
 read_result io_ReadConsoleInput(){

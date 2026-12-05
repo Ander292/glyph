@@ -5,9 +5,13 @@ param (
 # full, run, build, buildP
 $RootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $CodeDir = Join-Path $RootDir "code"
-$Program = "build/glyph.exe"
+$BuildDir = "build"
 
+$Program = "$BuildDir/glyph.exe"
 $OutPath = Join-Path "$RootDir" "$Program"
+
+$EnumToStrSrc = Join-Path "$CodeDir" "tools/enumtostr.c"
+$EnumToStrBin = Join-Path "$RootDir" "$BuildDir" "enumtostr.exe"
 
 $Sources = @(
     "main.c"
@@ -23,6 +27,8 @@ $Sources = @(
     "string/list.c"
     "string/syntax.c"
 )
+
+$TempSrc = "$BuildDir/temp.c"
 
 $IncludeDirs = @(
     "."
@@ -49,16 +55,23 @@ $FlagsProd = @(
 )
 
 $Sources = $Sources | ForEach-Object { Join-Path "$CodeDir" "$_" }
+$OtherSources = $OtherSources | ForEach-Object { Join-Path "$RootDir" "$_" }
 $IncludeFlags = $IncludeFlags | ForEach-Object { "-I$CodeDir" + "$_" }
 
 # echo $Sources
 # echo $IncludeFlags
 
+if($mode -eq "build" -OR $mode -eq "buildP" -OR $mode -eq "full"){
+    rm "$TempSrc" | Out-Null
+    & $EnumToStrBin "$CodeDir/res/command_types.h" "$TempSrc" "command_key"
+    & $EnumToStrBin "$CodeDir/res/command_types.h" "$TempSrc" "command_type"
+}
+
 if($mode -eq "build" -OR $mode -eq "full"){
-    gcc $Sources $IncludeFlags $Flags $FlagsDebug -o $OutPath
+    gcc $Sources "$TempSrc" $IncludeFlags $Flags $FlagsDebug "-o" "$OutPath"
 }
 if($mode -eq "buildP"){
-    gcc $Sources $IncludeFlags $Flags $FlagsProd -o $OutPath
+    gcc $Sources "$TempSrc" $IncludeFlags $Flags $FlagsProd "-o" "$OutPath"
 }
 if($mode -eq "run" -OR $mode -eq "full"){
     if($endPath -eq ""){
@@ -73,4 +86,8 @@ if($mode -eq "update"){
     }else{
         cp "$OutPath" "$endPath"
     }
+}
+
+if($mode -eq "buildTools"){
+    gcc $EnumToStrSrc $IncludeFlags $Flags $FlagsProd -o $EnumToStrBin
 }

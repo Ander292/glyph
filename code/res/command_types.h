@@ -106,49 +106,6 @@ typedef enum command_type{
     COMMAND_PREV_BUFFER
 } command_type;
 
-
-extern const char *key_strings[COUNT_OF_KEYBINDS] = {
-    [KEY_CTRL_Q] = "CTRL_Q",
-    [KEY_CTRL_E] = "CTRL_E",
-    [KEY_CTRL_S] = "CTRL_S",
-    [KEY_CTRL_O] = "CTRL_O",
-    [KEY_CTRL_N] = "CTRL_N",
-    [KEY_CTRL_T] = "CTRL_T",
-    [KEY_CTRL_P] = "CTRL_P",
-    [KEY_CTRL_G] = "CTRL_G",
-    [KEY_CTRL_F] = "CTRL_F",
-    [KEY_CTRL_U] = "CTRL_U",
-    [KEY_CTRL_R] = "CTRL_R",
-    [KEY_CTRL_W] = "CTRL_W",
-    [KEY_CTRL_H] = "CTRL_H",
-    [KEY_DELETE] = "DELETE",
-    [KEY_NEWLINE] = "NEWLINE",
-    [KEY_CARRIAGE] = "CARRIAGE",
-    [KEY_TAB] = "TAB",
-    [KEY_BACKSPACE] = "BACKSPACE",
-    [KEY_CTRL_BACKSPACE] = "CTRL_BACKSPACE",
-    [KEY_ALT_BACKSPACE] = "ALT_BACKSPACE",
-    [KEY_UP_ARROW] = "UP",
-    [KEY_LEFT_ARROW] = "LEFT",
-    [KEY_RIGHT_ARROW] = "RIGHT",
-    [KEY_DOWN_ARROW] = "DOWN",
-    [KEY_PAGEUP] = "PAEGUP",
-    [KEY_PAGEDOWN] = "PAGEDOWN",
-    [KEY_HOME] = "HOME",
-    [KEY_END] = "END",
-    [KEY_INSERT] = "INSERT",
-    [KEY_CTRL_DELETE] = "CTRL_DELETE",
-    [KEY_ALT_DELETE] = "CTRL_ALT_DELETE", 
-    [KEY_CTRL_UP_ARROW] = "CTRL_UP",
-    [KEY_CTRL_DOWN_ARROW] = "CTRL_DOWN",
-    [KEY_CTRL_RIGHT_ARROW] = "CTRL_RIGHT",
-    [KEY_CTRL_LEFT_ARROW] = "CTRL_LEFT",
-    [KEY_ALT_UP_ARROW] = "ALT_UP",
-    [KEY_ALT_DOWN_ARROW] = "ALT_DOWN",
-    [KEY_ALT_RIGHT_ARROW] = "ALT_RIGHT",
-    [KEY_ALT_LEFT_ARROW] = "ALT_LEFT"
-};
-
 extern const command_type default_keybind[COUNT_OF_KEYBINDS];
 extern command_type keybind[COUNT_OF_KEYBINDS];
 
