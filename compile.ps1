@@ -51,6 +51,8 @@ $Flags = @(
     "-Wno-duplicate-decl-specifier"
     "-Wno-enum-conversion"
     "-Wno-unused-parameter"
+
+    "-fdiagnostics-color=always"
 )
 $FlagsDebug = @(
     "-g"
