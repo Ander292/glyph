@@ -15,6 +15,7 @@ i32 SyntaxHighlightStringU32(string *strr, i32 flags, u32 offsetStart, u32 len){
     string_u32 *str = (string_u32*)strr;
 
     if(len + offsetStart > str->len) {
+        if(offsetStart >= str->len) return 0;
         len = str->len - offsetStart;
     }
     if(len == 0){
@@ -177,6 +178,7 @@ i32 SyntaxHighlightStringKeywordU32(string *strr, i32 flags, u32 offsetStart, u3
     if(len == 0) return 0;
 
     if(len + offsetStart > str->len) {
+        if(offsetStart >= str->len) return 0;
         len = str->len - offsetStart;
     }
 

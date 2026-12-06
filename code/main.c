@@ -291,7 +291,7 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
     tempBuffer[fileSize] = 0;
 
     int64 Feedback = io_ReadWholeFile(path, tempBuffer, fileSize);
-    if(Feedback <= 0){
+    if(Feedback < 0){
         postEditorMessage(2*messageDurationDefault, "io_ReadWholeFile error: %s : %s", path, io_GetInputOutputErrorString());
         return 1;
     }

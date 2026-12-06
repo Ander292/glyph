@@ -47,7 +47,7 @@ typedef char16_t wchar16;
 #endif
 
 static inline u32 powerOfTwoRoundUp(u32 num){
-    if(num == 1) return 2;
+    if(num < 2) return 2;
 
     num--;
     num |= num >> 1;

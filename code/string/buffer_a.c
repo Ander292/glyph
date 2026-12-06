@@ -156,7 +156,7 @@ bool32 InsertCharAtPosA(string_a *str, char c, u32 index, u32 insertionMode){
 
 bool32 DeleteCharFromPosA(string_a *str, u32 pos){
     if(pos > str->len) return false;
-    else if(pos > str->len){
+    else if(pos < str->len){
         char *destPos = str->data + pos;
         char *destPosToken = (char*)(str->tokenId + pos);
 

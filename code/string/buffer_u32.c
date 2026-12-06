@@ -146,6 +146,8 @@ bool32 InsertCharAtPosU32(string_u32 *str, wchar32 c, u32 index, u32 insertionMo
 
     }else if(index < str->len){
         if(!TEST_FLAG(insertionMode, INS_MODE_OVERWRITE)){
+            if(str->len + 1 > str->maxSize) doubleSizeU32(str);
+            
             char *dataInsPos = (char*)(str->data + index);
             char *tokenInsPos = (char*)(str->tokenId + index);
 
@@ -292,6 +294,8 @@ i32 CountToChar32(string_u32 *str, u32 startPos, wchar32 targetChar){
 }
 
 void ConcatStringsU32(string_u32 *dest, const string_u32 *src){
+    while(dest->len + src->len >= dest->maxSize) doubleSizeU32(dest);
+
     wchar32 *start = dest->data + dest->len;
     char *startToken = (char*)(dest->tokenId + dest->len);
 
@@ -299,8 +303,6 @@ void ConcatStringsU32(string_u32 *dest, const string_u32 *src){
     char *fromToken = (char*)src->tokenId;
 
     u32 len = src->len;
-
-    while(dest->len + src->len >= dest->maxSize) doubleSizeU32(dest);
     
     memcpy(start, from, len * sizeof(u32));
     memcpy(startToken, fromToken, len * sizeof(char));
@@ -308,6 +310,8 @@ void ConcatStringsU32(string_u32 *dest, const string_u32 *src){
 }
 
 void ConcatStringsExU32(string_u32 *dest, const string_u32 *src, u32 startOffset, u32 endOffset){
+    while(dest->len + src->len >= dest->maxSize) doubleSizeU32(dest);
+
     wchar32 *start = dest->data + dest->len;
     char *startToken = (char*)(dest->tokenId + dest->len);
     
@@ -316,8 +320,6 @@ void ConcatStringsExU32(string_u32 *dest, const string_u32 *src, u32 startOffset
 
     u32 len = src->len - startOffset - endOffset;
     if(src->len < startOffset + endOffset) return;
-
-    while(dest->len + src->len >= dest->maxSize) doubleSizeU32(dest);
     
     memcpy(start, from, len * sizeof(u32));
     memcpy(startToken, fromToken, len * sizeof(char));

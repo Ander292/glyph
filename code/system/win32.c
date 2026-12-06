@@ -217,7 +217,7 @@ fHandle io_FileOpenForWrite(const char *path){
     return hOutFile;
 }
 fHandle io_FileOpenForRead(const char *path){
-    HANDLE hInFile = CreateFileA(path, GENERIC_READ, 0, NULL, OPEN_ALWAYS, 
+    HANDLE hInFile = CreateFileA(path, GENERIC_READ, 0, NULL, OPEN_EXISTING, 
         FILE_ATTRIBUTE_NORMAL, NULL);
     if(hInFile == INVALID_HANDLE_VALUE){
         //Die("CreateFile failed for path: %s", filePath);

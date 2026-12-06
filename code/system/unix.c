@@ -111,13 +111,13 @@ static inline i32 writen(int fd, const void *buffer, i32 len){
 
 i64 io_ReadFile(fHandle f, char *destBuffer, u32 maxBufferSize){
     i32 Feedback = read(f, destBuffer, maxBufferSize);
-    if(Feedback <= 0) return -1; //die("Fatal error reading f %d", f);
+    if(Feedback < 0) return -1; //die("Fatal error reading f %d", f);
     
     return Feedback;
 }
 i64 io_WriteFile(fHandle f, char *string, u32 size){
     u32 Feedback = writen(f, string, size);
-    if(Feedback == 0) return -1; //die("Fatal error writing to f %d", f);
+    if(Feedback > 0) return -1; //die("Fatal error writing to f %d", f);
 
     return Feedback;
 }
@@ -232,12 +232,13 @@ i32 io_DirCreateR(const char *path){
 }
 
 bool32 io_GetHomeDir(char *outPath, size_t size){
+    if(size == 0) Die("io_GetHomeDir failed with size == 0");
     const char *homePath = getenv("HOME");
     if(homePath == 0) return false;
     
     size_t homePathLen = strlen(homePath);
 
-    size_t copyLen = MIN_VAL(size, homePathLen);
+    size_t copyLen = MIN_VAL(size-1, homePathLen);
     memcpy(outPath, homePath, copyLen);
     outPath[copyLen] = 0;
 
