@@ -94,6 +94,7 @@ static void executeCommand(command_type ct){
             if(feedback != NULL) {
                 if(io_GetFileSize(feedback->data) < 0) {
                     postEditorMessage(2*messageDurationDefault, "Invalid file: %s : %s", feedback->data, io_GetInputOutputErrorString());
+                    StringFreeHeap(feedback);
                     break;
                 }
 
@@ -207,6 +208,7 @@ static void executeCommand(command_type ct){
                                     ATR_FALLTROUGHT;
                                 case CTRL_KEY('f'):
                                     StringFreeHeap(result);
+                                    StringFreeHeap(result32);
                                     goto SEARCH_REPEAT;
                                     break;
                                 default:

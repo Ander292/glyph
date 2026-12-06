@@ -52,7 +52,11 @@ void StringAppendEndU32(string_u32 *str, const char *c, u32 size){
     for(u32 i = 0; i < size;){
         u32 byteCount = charGetByteCount(c[i]);
         debug_check(byteCount == 0) 
-            Die("byteCount was zero");
+            Die("Invalid utf8 character was detected");
+        if(byteCount == 0){
+            i++;
+            continue;
+        }
         char *writePtr = (char*)(str->data + str->len);
         
         memcpy(writePtr, c + i, byteCount);

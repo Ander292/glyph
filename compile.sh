@@ -22,11 +22,6 @@ EnumToStrSrc="$CodeDir/tools/enumtostr.c"
 EnumToStrBin="$BuildDir/enumtostr"
 
 mkdir "$BuildDir" 2> /dev/null
-mkdir "$BinDir" 2> /dev/null
-mkdir "$ObjDir" 2> /dev/null
-mkdir "$EmulatorDir" 2> /dev/null
-mkdir "$AssetsDir" 2> /dev/null
-mkdir "$SharedDir" 2> /dev/null
 
 Sources=(
     "main.c"
@@ -95,12 +90,12 @@ fi
 
 if [ $mode == "build" -o $mode == "full" ]
 then
-    $gccPath "$TempSrc" ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsProd[@]} -o $OutputExe
+    $gccPath "$TempSrc" ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsDebug[@]} -o $OutputExe
 fi
 
 if [ $mode == "buildP" ]
 then
-    $gccPath "$TempSrc" ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsDebug[@]} -o $OutputExe
+    $gccPath "$TempSrc" ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsProd[@]} -o $OutputExe
 fi
 
 if [ $mode == "run"  -o  $mode == "full" ]

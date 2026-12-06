@@ -148,7 +148,8 @@ static int editorSave(char *path, string_list *src){
     if(*EC.File == 0){
         string_a *str = editorPromtHeader("Save location");
         if(str != NULL){
-            strncpy(EC.File, str->data, sizeof(EC.File));
+            strncpy(EC.File, str->data, sizeof(EC.File)-1);
+            EC.File[sizeof(EC.File)-1] = 0;
             StringFreeHeap(str);
         }else{
             return -1;
@@ -293,6 +294,7 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
     int64 Feedback = io_ReadWholeFile(path, tempBuffer, fileSize);
     if(Feedback < 0){
         postEditorMessage(2*messageDurationDefault, "io_ReadWholeFile error: %s : %s", path, io_GetInputOutputErrorString());
+        free(tempBuffer);
         return 1;
     }
 
@@ -495,7 +497,7 @@ static inline bool32 deleteLocalEditorState(u8 ind){
 }
 
 static inline bool32 switchEditorState(u8 ind){
-    if(ind > EDITOR_STATE_COUNT) return false;
+    if(ind >= EDITOR_STATE_COUNT) return false;
     editor_state *focused = E.states + ind;
 
     if(!TEST_FLAG(focused->Flags, FLAG_INITIALIZED)){

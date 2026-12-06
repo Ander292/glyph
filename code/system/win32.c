@@ -60,7 +60,9 @@ static void term_enableRawMode(){
 console_info term_GetConsoleSystemInfo(){
     console_info Result;
     CONSOLE_SCREEN_BUFFER_INFO si;
-    GetConsoleScreenBufferInfo(hStdout, &si);
+    if(!GetConsoleScreenBufferInfo(hStdout, &si)){
+        Die("Invalid stdout buffer, output is probably redirected");
+    }
 #if 0
     Result.Rows = si.dwSize.Y;
     Result.Cols = si.dwSize.X;
@@ -74,8 +76,12 @@ console_info term_GetConsoleSystemInfo(){
 
 void term_PrepareConsole(){
     hStdin = GetStdHandle(STD_INPUT_HANDLE);
+    if(hStdin == INVALID_HANDLE_VALUE) Die("Error getting stdin handle");
     hStdout = GetStdHandle(STD_OUTPUT_HANDLE);
+    if(hStdout == INVALID_HANDLE_VALUE) Die("Error getting stdout handle");
     hStderr = GetStdHandle(STD_ERROR_HANDLE);
+    if(hStderr == INVALID_HANDLE_VALUE)  Die("Error getting stderr handle");
+    
     term_enableRawMode();
     PrintA(ESC_MOVE_TO_AUX_BUFFER);
 

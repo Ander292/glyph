@@ -150,7 +150,7 @@ void ListCreateLineAtIndex(string_list *list, u32 index, const char *str, u32 si
 }
 
 void ListDeleteRow(string_list *list, i32 index){
-    if(index >= list->size) return;
+    if(index >= list->size || index < 0) return;
     list_node *q = list->head;
     for(i32 i = 0;(i < index) && (q != NULL); q = q->next, i++);
 

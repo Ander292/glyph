@@ -27,14 +27,24 @@ void parseConfigFile(const char *config){
 
     u32 lineCount = 0;
     while(fgets(readBuffer, sizeof(readBuffer), f)){
-        if(readBuffer[0] == '#') continue;
+        char *readBufferPtr = readBuffer;
+        if((u8)readBuffer[0] == 0xEF && (u8)readBuffer[1] == 0xBB && (u8)readBuffer[2] == 0xBF) 
+            readBufferPtr += 3; 
+
+        if(readBufferPtr[0] == '#') {
+            lineCount++;
+            continue;
+        }
 
         // key : command
-        char *firstWord = strtok(readBuffer, ":");
+        char *firstWord = strtok(readBufferPtr, ":");
         char *secondWord = strtok(NULL, "\n");
         bool32 foundCommand = false, foundKeybind = false;
 
-        if(firstWord == NULL || secondWord == NULL) continue;
+        if(firstWord == NULL || secondWord == NULL) {
+            lineCount++;
+            continue;
+        }
        
         firstWord = trim_whitespace(firstWord);
         secondWord = trim_whitespace(secondWord);
@@ -54,7 +64,7 @@ void parseConfigFile(const char *config){
         }
         if(!foundCommand || !foundKeybind){
             Die("Fatal error parsing input dir (%u, %u): %s", 
-                (foundCommand << 1) | foundKeybind, lineCount, readBuffer);
+                (foundCommand << 1) | foundKeybind, lineCount, readBufferPtr);
         }
         lineCount++;
     }
