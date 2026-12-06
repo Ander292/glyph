@@ -58,7 +58,7 @@ Flags=(
     "-Wextra"
     "-pedantic"
     "-Wno-duplicate-decl-specifier"
-    "-Wno-enum-conversion"
+    # "-Wno-enum-conversion"
     "-Wno-unused-parameter"
 
     "-fdiagnostics-color=always"
@@ -95,7 +95,7 @@ fi
 
 if [ $mode == "build" -o $mode == "full" ]
 then
-    $gccPath "$EnumToStrSrc" ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsProd[@]} -o $OutputExe
+    $gccPath "$TempSrc" ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsProd[@]} -o $OutputExe
 fi
 
 if [ $mode == "buildP" ]
@@ -110,5 +110,5 @@ fi
 
 if [ $mode == "buildTools" ]
 then
-    $gccPath "$EnumToStrSrc" ${IncludeFlags[@]} ${Flags[@]} ${FlagsProd[@]} -o "$EnumToStrBin"
+    $gccPath "$EnumToStrSrc" ${IncludeDirs[@]} ${Flags[@]} ${FlagsProd[@]} -o "$EnumToStrBin"
 fi

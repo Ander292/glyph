@@ -58,9 +58,10 @@ void parseConfigFile(const char *config){
         }
         lineCount++;
     }
+    fclose(f);
 }
 
-static command_type parser_ParseCommand(read_result rr){
+static command_key parser_ParseCommand(read_result rr){
     switch(rr.bytes[0]){
         case CTRL_KEY('c'): // Ctrl+c and ctrl+v is managed by the console host for now
         case CTRL_KEY('v'):

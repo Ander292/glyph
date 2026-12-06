@@ -603,18 +603,20 @@ static void loadAndParseConfigFile(){
     char homePath[256];
     if(!io_GetHomeDir(homePath, sizeof(homePath))) Die("Cannot get homePath");
     
-    snprintf(configPath, sizeof(configPath)-1, "%s/.glyph/", homePath);
+    i32 configPathLen = snprintf(configPath, sizeof(configPath)-1, "%s/.glyph/", homePath);
     configPath[sizeof(configPath)-1] = 0;
 
     io_DirCreate(configPath);
-    strncat(configPath, "input_config.ini", sizeof(configPath)-1);
+    strncat(configPath, "input_config.ini", sizeof(configPath) - configPathLen);
 
     if(!io_FileExists(configPath)){
         FILE *f = fopen(configPath, "wt");
+        if(f == NULL)
+            Die("Fatal error creating file %s", configPath);
         fputs(defaultConfig, f);
         fclose(f);
     }
-
+    
     parseConfigFile(configPath);
 }
 

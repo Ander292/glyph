@@ -76,7 +76,8 @@ typedef enum command_key{
 
 typedef enum command_type{
     COMMAND_NEUTRAL,
-    COMMAND_QUIT = 1,
+    COMMAND_UNBOUND = 1, // Used to unbind a key completely instead of using the default
+    COMMAND_QUIT,
     COMMAND_OPEN_HELP,
     COMMAND_SAVE,
     COMMAND_LOAD,

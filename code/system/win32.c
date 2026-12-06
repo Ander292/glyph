@@ -9,6 +9,7 @@
 #include <io.h>
 #include <windows.h>
 #include <Shlobj.h>
+#include <locale.h>
 
 #include "res/escape.h"
 #include "types.h"
@@ -80,6 +81,7 @@ void term_PrepareConsole(){
 
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
+    setlocale(LC_ALL, ".UTF-8");
     FlushConsoleInputBuffer(hStdin);
     atexit(term_disableRawMode);
 }
@@ -261,7 +263,7 @@ bool32 io_FileExists(const char *path){
     if(attributes & FILE_ATTRIBUTE_DIRECTORY) return false;
 
     /* _access mode 4 = read, 2 = write */
-    return _access(path, 4 | 2) == 0 ? true : false;
+    return _access(path, 4) == 0 ? true : false;
 }
 
 bool32 io_FileCreate(const char *path){

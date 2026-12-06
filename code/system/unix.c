@@ -55,7 +55,8 @@ console_info term_GetConsoleSystemInfo(){
 
 void term_PrepareConsole(){
     term_enableRawMode();
-
+    setlocale(LC_ALL, "C.UTF-8");
+    
     PrintA(ESC_MOVE_TO_AUX_BUFFER);
     PrintA(ESC_NOOVERFLOW);
     atexit(term_disableRawMode);
@@ -168,7 +169,7 @@ bool32 io_FileExists(const char *path){
     if(stat(path, &st) != 0) return false;
     if(!S_ISREG(st.st_mode)) return false;
 
-    return access(path, R_OK | W_OK) == 0 ? true : false;
+    return access(path, R_OK) == 0 ? true : false;
 }
 
 bool32 io_FileCreate(const char *path){
@@ -235,8 +236,10 @@ bool32 io_GetHomeDir(char *outPath, size_t size){
     if(homePath == 0) return false;
     
     size_t homePathLen = strlen(homePath);
-    memcpy(outPath, homePath, homePathLen);
-    outPath[homePathLen] = 0;
+
+    size_t copyLen = MIN_VAL(size, homePathLen);
+    memcpy(outPath, homePath, copyLen);
+    outPath[copyLen] = 0;
 
     return true;
 }

@@ -5,13 +5,12 @@ param (
 # full, run, build, buildP
 $RootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $CodeDir = Join-Path $RootDir "code"
-$BuildDir = "build"
+$BuildDir = Join-Path $RootDir "build"
 
-$Program = "$BuildDir/glyph.exe"
-$OutPath = Join-Path "$RootDir" "$Program"
+$OutPath = "$BuildDir/glyph.exe"
 
 $EnumToStrSrc = Join-Path "$CodeDir" "tools/enumtostr.c"
-$EnumToStrBin = Join-Path "$RootDir" "$BuildDir" "enumtostr.exe"
+$EnumToStrBin = Join-Path "$BuildDir" "enumtostr.exe"
 
 $Sources = @(
     "main.c"
@@ -49,7 +48,7 @@ $Flags = @(
     "-Wextra"
     "-pedantic"
     "-Wno-duplicate-decl-specifier"
-    "-Wno-enum-conversion"
+    # "-Wno-enum-conversion"
     "-Wno-unused-parameter"
 
     "-fdiagnostics-color=always"
@@ -64,23 +63,29 @@ $FlagsProd = @(
 
 $Sources = $Sources | ForEach-Object { Join-Path "$CodeDir" "$_" }
 $OtherSources = $OtherSources | ForEach-Object { Join-Path "$RootDir" "$_" }
-$IncludeFlags = $IncludeFlags | ForEach-Object { "-I$CodeDir" + "$_" }
+$IncludeDirs = $IncludeDirs | ForEach-Object { "-I$CodeDir/" + "$_" }
+
+$ResourceDir = Join-Path $RootDir "resources"
+$ResourceObj = Join-Path $RootDir "build/icon.obj"
 
 # echo $Sources
-# echo $IncludeFlags
+# echo $IncludeDirs $IncludeDirs
 
 if($mode -eq "build" -OR $mode -eq "buildP" -OR $mode -eq "full"){
     Remove-Item "$TempSrc" -Force -ErrorAction SilentlyContinue | Out-Null
 
     & $EnumToStrBin "$CodeDir/res/command_types.h" "$TempSrc" "command_key"
     & $EnumToStrBin "$CodeDir/res/command_types.h" "$TempSrc" "command_type"
+
+    windres "$ResourceDir/icon.rc" "-I$ResourceDir" -O coff -o "$ResourceObj"
 }
 
 if($mode -eq "build" -OR $mode -eq "full"){
-    gcc $Sources "$TempSrc" $IncludeFlags $Flags $FlagsDebug $LibFlags "-o" "$OutPath"
+    gcc $Sources "$TempSrc" "$ResourceObj" $IncludeDirs $Flags $FlagsDebug $LibFlags "-o" "$OutPath"
+    #echo gcc $Sources "$TempSrc" "$ResourceObj" $IncludeDirs $Flags $FlagsDebug $LibFlags "-o" "$OutPath"
 }
 if($mode -eq "buildP"){
-    gcc $Sources "$TempSrc" $IncludeFlags $Flags $FlagsProd $LibFlags "-o" "$OutPath"
+    gcc $Sources "$TempSrc" "$ResourceObj" $IncludeDirs $Flags $FlagsProd $LibFlags "-o" "$OutPath"
 }
 if($mode -eq "run" -OR $mode -eq "full"){
     if($endPath -eq ""){
@@ -98,5 +103,5 @@ if($mode -eq "update"){
 }
 
 if($mode -eq "buildTools"){
-    gcc $EnumToStrSrc $IncludeFlags $Flags $FlagsProd -o $EnumToStrBin
+    gcc $EnumToStrSrc $IncludeDirs $Flags $FlagsProd -o $EnumToStrBin
 }
