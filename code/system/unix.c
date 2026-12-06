@@ -4,6 +4,7 @@
 #include "res/escape.h"
 #include "types.h"
 #include "io.h"
+#include "main.h"
 
 #include <stdlib.h>
 
@@ -118,9 +119,10 @@ i64 io_ReadFile(fHandle f, char *destBuffer, u32 maxBufferSize){
 }
 i64 io_WriteFile(fHandle f, char *string, u32 size){
     u32 Feedback = writen(f, string, size);
+    debug_check(Feedback > 0) Die("Fatal error writting to file %d", f);
     if(Feedback > 0) return -1; //die("Fatal error writing to f %d", f);
 
-    return Feedback;
+    return size;
 }
 
 fHandle io_FileOpenForWrite(const char *path){
