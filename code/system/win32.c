@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <io.h>
 #include <windows.h>
-#include <Shlobj.h>
+// #include <Shlobj.h>
 #include <locale.h>
 
 #include "res/escape.h"
@@ -338,17 +338,16 @@ i32 io_DirCreateR(const char *path){
 }
 
 bool32 io_GetHomeDir(char *outPath, size_t size){
-    wchar_t *wpath = NULL;
-    HRESULT hr = SHGetKnownFolderPath(&FOLDERID_Profile, KF_FLAG_CREATE, NULL, &wpath);
-    if(FAILED(hr)) return false;
+    wchar_t wpath[1024];
+    u32 feedback = GetEnvironmentVariableW(L"USERPROFILE", wpath, (DWORD)size);
+    if(feedback == 0) return false;
 
-    int needed = WideCharToMultiByte(CP_UTF8, 0, wpath, -1, NULL, 0, NULL, NULL);
+    i32 needed = WideCharToMultiByte(CP_UTF8, 0, wpath, -1, NULL, 0, NULL, NULL);
     bool32 ok = false;
     if(needed > 0 && (size_t)needed <= size){
         WideCharToMultiByte(CP_UTF8, 0, wpath, -1, outPath, needed, NULL, NULL);
         ok = true;
     }
-    CoTaskMemFree(wpath);
 
     return ok;
 }

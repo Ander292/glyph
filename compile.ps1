@@ -34,8 +34,9 @@ $IncludeDirs = @(
 )
 
 $LibFlags = @(
-    "-lOneCore"
-    "-luuid"
+    #"-Wl,-rdynamic"
+    # "-lOneCore"
+    # "-luuid"
     #"-lShell32"
 )
 

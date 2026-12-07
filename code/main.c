@@ -160,7 +160,8 @@ static int editorSave(char *path, string_list *src){
     ClearBuffer(&GlobalWriteBuffer);
 
     i32 SizeCount = 0;
-    i32 rowsPerPercent = ROWS_TO_SAVE->size / (GlobalConsoleInfo.Cols / 4);
+    u32 totalPercents = (GlobalConsoleInfo.Cols / 4);
+    i32 rowsPerPercent = ROWS_TO_SAVE->size / MAX_VAL(totalPercents, 1);
 
     if(rowsPerPercent > 1){
         setCursorPossition(0, 0);
@@ -222,7 +223,8 @@ static void stringIntoInput(const char *str, int64 len){
     i32 wasRdonly = TEST_FLAG_LOCAL(FLAG_RDONLY);
     CLEAR_FLAG_LOCAL(FLAG_RDONLY);
 
-    u32 lenPerPercent = len / (GlobalConsoleInfo.Cols / 4);
+    u32 totalPercents = (GlobalConsoleInfo.Cols / 4);
+    u32 lenPerPercent = len / MAX_VAL(totalPercents, 1);
     //u32 percent = 0;
     
     list_node *currentNode = EC.List.head;
