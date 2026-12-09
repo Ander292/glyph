@@ -12,6 +12,8 @@ $OutPath = "$BuildDir/glyph.exe"
 $EnumToStrSrc = Join-Path "$CodeDir" "tools/enumtostr.c"
 $EnumToStrBin = Join-Path "$BuildDir" "enumtostr.exe"
 
+New-Item -Type Directory -Force -Path "$BuildDir" | Out-Null
+
 $Sources = @(
     "main.c"
 
