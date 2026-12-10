@@ -2,7 +2,7 @@
 #define INPUT_PARSER_H
 
 #include "types.h"
-#include "res/command_types.h"
+// #include "res/command_types.h"
 #include "system/io.h"
 #include "char.h"
 
@@ -16,22 +16,23 @@ typedef enum input_event_type{
     EV_PASTE_END
 } input_event_type;
 
-typedef enum special_key_code{
-    KEY_NONE = 0,
-    KEY_ESCAPE, KEY_ENTER, KEY_TAB, KEY_BACKSPACE,
-    KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT,
-    KEY_HOME, KEY_END, KEY_INSERT, KEY_DELETE,
-    KEY_PAGE_UP, KEY_PAGE_DOWN,
-    KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6,
-    KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12
-} special_key_code;
-
-
 enum{
     MOD_SHIFT = 1 << 0,
     MOD_ALT   = 1 << 1,
-    MOD_CTRL  = 1 << 2
+    MOD_CTRL  = 1 << 2,
 };
+
+typedef enum special_key_code{
+    SKEY_NONE = 0,
+    SKEY_ESCAPE, SKEY_ENTER, SKEY_TAB, SKEY_BACKSPACE,
+    SKEY_UP, SKEY_DOWN, SKEY_LEFT, SKEY_RIGHT,
+    SKEY_HOME, SKEY_END, SKEY_INSERT, SKEY_DELETE,
+    SKEY_PAGE_UP, SKEY_PAGE_DOWN,
+    SKEY_F1, SKEY_F2, SKEY_F3, SKEY_F4, SKEY_F5, SKEY_F6,
+    SKEY_F7, SKEY_F8, SKEY_F9, SKEY_F10, SKEY_F11, SKEY_F12,
+    SKEY_COUNT
+} special_key_code;
+
 
 typedef struct input_event{
     input_event_type type;
@@ -42,8 +43,14 @@ typedef struct input_event{
     u8 modifiers;
 } input_event;
 
+#define EVENT_FROM_SKEY(skey) (input_event){.type = EV_KEY, .key = (skey)}
+#define EVENT_FROM_CHAR(c) (input_event){.type = EV_CHAR, .codepoint = (c)}
+#define EVENT_FROM_CTRL_CHAR(c) (input_event){.type = EV_CHAR, \
+    .codepoint = UNCTRL_KEY(c), .modifiers = MOD_CTRL}
+    
 input_event GetNextInputEvent();
-
+bool32 IsCommand(input_event ev);
+#define IsPrintable(ev) !IsCommand(ev)
 typedef enum parser_state{
     S_GROUND = 0,   /* Default state, uncertain */
     S_ESC,          /* Escape identified */

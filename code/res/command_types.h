@@ -2,7 +2,9 @@
 #define COMMAND_TYPES_H
 
 #include <memory.h>
+#include "input/parser.h"
 
+#if 0
 typedef enum command_key{
     KEY_UNMAPPED,
     KEY_CTRL_Q,
@@ -73,7 +75,7 @@ typedef enum command_key{
 
     KEYBIND_COUNT
 } command_key;
-
+#endif
 typedef enum command_type{
     COMMAND_NEUTRAL,
     COMMAND_UNBOUND = 1, // Used to unbind a key completely instead of using the default
@@ -125,36 +127,69 @@ typedef enum command_type{
     COMMAND_COUNT
 } command_type;
 
-extern const command_type default_keybind[KEYBIND_COUNT];
-extern command_type keybind[KEYBIND_COUNT];
-extern command_type loaded_keybind[KEYBIND_COUNT];
+// ctrl, alt, shift table
+#define TABLE_KEY_COUNT (SKEY_COUNT + ('Z'-'A' + 1))
+#define TABLE_COUNT (5)
+
+#define UNMOD_TABLE_INDEX 0
+#define CTRL_TABLE_INDEX 1
+#define ALT_TABLE_INDEX 2
+#define SHIFT_TABLE_INDEX 3
+#define CTRL_ALT_TABLE_INDEX 4
+ 
+extern const command_type default_keybind[TABLE_COUNT][TABLE_KEY_COUNT];
+extern const command_type keybind[TABLE_COUNT][TABLE_KEY_COUNT];
+extern const command_type loaded_keybind[TABLE_COUNT][TABLE_KEY_COUNT];
 
 static inline void resetKeybindsToDefault(){
-    memcpy(keybind, default_keybind, KEYBIND_COUNT * sizeof(command_type));
+    memcpy(keybind, default_keybind, TABLE_COUNT * TABLE_KEY_COUNT * sizeof(special_key_code));
 }
 
 static inline void resetKeybinds(){
-    for(size_t i = 0; i < KEYBIND_COUNT; i++){
-        if(loaded_keybind[i]){
-            keybind[i] = loaded_keybind[i];
-        }else{
-            keybind[i] = default_keybind[i];
+    for(u32 tableIndex = 0; tableIndex < TABLE_COUNT; tableIndex++){
+        for(u32 keyIndex = 0; keyIndex < TABLE_KEY_COUNT; keyIndex++){
+            if(loaded_keybind[tableIndex][keyIndex]){
+                keybind[tableIndex][keyIndex] = loaded_keybind[tableIndex][keyIndex];
+            }else{
+                keybind[tableIndex][keyIndex] = default_keybind[tableIndex][keyIndex];
+            }
         }
     }
 }
 
-static inline void resetKeybind(command_key key){
-    keybind[key] = default_keybind[key];
+static inline int_pair getKeybindIndex(input_event ev){
+    u32 tableIndex = UNMOD_TABLE_INDEX;
+    u32 keyIndex = 0;
+    switch(ev.modifiers){
+        case MOD_SHIFT:             tableIndex = SHIFT_TABLE_INDEX;
+        case MOD_CTRL:              tableIndex = CTRL_TABLE_INDEX;
+        case MOD_ALT:               tableIndex = ALT_TABLE_INDEX;
+        case MOD_CTRL | MOD_ALT:    tableIndex = CTRL_ALT_TABLE_INDEX;
+        default:                    tableIndex = UNMOD_TABLE_INDEX;
+    }
+
+    switch(ev.type){
+        case EV_CHAR:               keyIndex = (ev.codepoint & 0xdf) - 'A' + SKEY_COUNT; break;
+        case EV_KEY:                keyIndex = ev.key; break;
+        default:                    return (int_pair){-1, -1};
+    }
+
+    return (int_pair){keyIndex, tableIndex};
 }
 
-static inline command_type translateCommandKey(command_key key){
-    if(key >= KEYBIND_COUNT) return (command_type)0;
-    return keybind[key];
+static inline void resetKeybind(input_event ev){
+    int_pair index = getKeybindIndex(ev);
+    keybind[index.Y][index.X] = default_keybind[index.Y][index.X];
 }
 
-static inline void assignKeybind(command_key key, command_type command){
-    if(key >= KEYBIND_COUNT) return;
-    keybind[key] = command;
+static inline command_type translateKey(input_event ev){
+    int_pair index = getKeybindIndex(ev);
+    return keybind[index.Y][index.X];
+}
+
+static inline void assingKey(input_event ev, command_type command){
+    int_pair index = getKeybindIndex(ev);
+    keybind[index.Y][index.X] = command;
 }
 
 #define COMMAND_OPEN COMMAND_LOAD

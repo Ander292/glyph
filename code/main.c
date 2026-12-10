@@ -217,9 +217,6 @@ static int editorSave(char *path, string_list *src){
 }
 
 static void stringIntoInput(const char *str, int64 len){
-#if 1
-    return;
-#else
     string_u32 *inputString = BufferCreateFromStringU32(str, len);
 
     PrintA(ESC_HIDE_CURSOR);
@@ -243,11 +240,12 @@ static void stringIntoInput(const char *str, int64 len){
         wchar32 c = GetCharAtPosU32(inputString, i);
         //u32 byteCount = charGetByteCount(c);
 
-        read_result rr = createFromChar32(c);
-        // read_result rr = {0};
-        // rr.size = byteCount;
-        // *(u32*)rr.bytes = c;
-        parser_result pr = parser_ParseInput(rr);
+        input_event ev;
+        if(c < 0x20) ev = EVENT_FROM_CTRL_CHAR(c);
+        else ev = EVENT_FROM_CHAR(c);
+
+        
+        
         switch(pr.type){
             case RESULT_TYPE_CHAR:
                 while(EC.Cursor.Y > currentRow){
@@ -271,7 +269,6 @@ static void stringIntoInput(const char *str, int64 len){
 
     PrintA(ESC_SHOW_CURSOR);
     if(wasRdonly) SET_FLAG_LOCAL(FLAG_RDONLY);
-#endif
 }
 
 static int editorLoadFile(u8 index){ //string_list *dest, const char *path
@@ -329,11 +326,11 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
                 }
             }
             if(TEST_FLAG_LOCAL(FLAG_NEWLINE_ENTER)){
-                assignKeybind(KEY_NEWLINE, COMMAND_NEWLINE);
+                assingKey(EVENT_FROM_SKEY(SKEY_ENTER), COMMAND_NEWLINE);
             }
             stringIntoInput(tempBuffer, Feedback);
             
-            assignKeybind(KEY_NEWLINE, COMMAND_NEUTRAL);
+            assingKey(EVENT_FROM_SKEY(SKEY_ENTER), COMMAND_NEUTRAL);
             break;
         }
         case FORMAT_UTF16:
@@ -542,37 +539,8 @@ static inline void updateStatus(){
     }else{
         E.TextOffsetTop = 0;
     }
-
-#if 0
-    /* Switching buffers */
-    if(TEST_FLAG_LOCAL(FLAG_ALTVIEW)){
-        uint8 bufferID = GET_ALT_BUFFERID();
-        if(bufferID < ALT_RESERVED_COUNT) SET_FLAG(FLAG_RDONLY);
-        else CLEAR_FLAG(FLAG_RDONLY);
-        E.Rows = (E.AltBuffers + bufferID);
-
-        if(E.oldCursor.X < 0) {
-            //SET_FLAG(FLAG_RENDER);
-            E.oldCursor = E.Cursor;
-            E.Cursor = (int_pair){0, 0};
-            FixCursorPossition();
-        }
-    }else{
-        CLEAR_FLAG(FLAG_READONLY);
-        E.Rows = &E.MainBuffer;
-        if(E.oldCursor.X >= 0){
-            //SET_FLAG(FLAG_RENDER);
-            E.Cursor = E.oldCursor;
-            E.oldCursor = (int_pair){-1, -1};
-            FixCursorPossition();
-        }
-    }
-#endif
 }
 static string_a *editorPromtHeader(char *promt){
-#if 1
-    return NULL;
-#else
     char *format = "%s : %s";
     string_a *strBuffer = StringCreateHeapA(64);
     NullTerminateStringA(strBuffer);
@@ -582,30 +550,29 @@ static string_a *editorPromtHeader(char *promt){
         postEditorMessage(messageDurationInfinite, format, promt, strBuffer->data);
         editorRefreshScreen();
 
-        read_result ci = io_ReadConsoleInput();
-        if(ci.type == TYPE_ESCAPE) continue;
-        switch(ci.bytes[0]){
-            case '\x1b':
-            case '\b':
-            case '\t':
-                break;
-            case 127:
-                if(strBuffer->len)
-                    DeleteCharFromPosA(strBuffer, strBuffer->len - 1);
-                break;
-            case '\r':
-                NullTerminateStringA(strBuffer);
-                return strBuffer;
-            case CTRL_KEY('q'):
-                clearEditorMessage();
-                StringFreeHeap(strBuffer);
-                return NULL;
-            default:
-                StringAppendEndA(strBuffer, (const char*)ci.bytes, ci.size);
-                break;
+        input_event ev = GetNextInputEvent();
+        if(IsCommand(ev)){
+            switch(ev.key & 0xdf){
+                case SKEY_ESCAPE:
+                case 'Q': if(!(ev.modifiers & MOD_CTRL)) break;
+                    clearEditorMessage();
+                    StringFreeHeap(strBuffer);
+                    return NULL;
+                case SKEY_BACKSPACE:
+                    if(strBuffer->len)
+                        DeleteCharFromPosA(strBuffer, strBuffer->len - 1);
+                    break;
+                case SKEY_ENTER:
+                    NullTerminateStringA(strBuffer);
+                    return strBuffer;
+            }
+        }else{
+            char utf8[4];
+            u32 charCount = wchar32ToMultibyte(ev.codepoint, utf8);
+            StringAppendEndA(strBuffer, utf8, charCount);
+            break;
         }
     }
-#endif
 }
 #include "command.c"
 
@@ -673,49 +640,20 @@ int main(int argc, char *argv[]){
             CLEAR_FLAG_LOCAL(FLAG_RENDER);
         }
 
-#if 1
         input_event ev = GetNextInputEvent();
         if(ev.type != EV_NONE){
-            switch(ev.type){
-                case EV_CHAR:
-                    if(!TEST_FLAG_LOCAL(FLAG_READONLY)){
-                    SET_FLAG_LOCAL(FLAG_DIRTY);
-                        insertCharAtPosList(&EC.List, ev.codepoint, EC.Cursor.Y, EC.Cursor.X);
-                        EC.Cursor.X++;
-                    }
-                    break;
-                case EV_KEY: // TODO: Translate to old keybinds and translate
-                    //executeCommand(translateCommandKey(pr.command));
-                    break;
-    
-                // TODO: Implement later
-                case EV_PASTE_START:
-                case EV_PASTE_END:
-                    break;
-            }   
-            
+            if(IsCommand(ev)){
+                executeCommand(translateKey(ev));
+            }else if(!TEST_FLAG_LOCAL(FLAG_READONLY)){
+                SET_FLAG_LOCAL(FLAG_DIRTY);
+                insertCharAtPosList(&EC.List, ev.codepoint, EC.Cursor.Y, EC.Cursor.X);
+                EC.Cursor.X++;
+            }
+
             SET_FLAG_LOCAL(FLAG_RENDER);
             fixCursorPossition();
         }
-#else
-        read_result r = io_ReadConsoleInput();
-        if(r.bytes[0] != 0){
-            parser_result pr = parser_ParseInput(r);
-            if(pr.type == RESULT_TYPE_COMMAND){
-                executeCommand(translateCommandKey(pr.command));
-            }else{
-                if(!TEST_FLAG_LOCAL(FLAG_READONLY)){
-                    SET_FLAG_LOCAL(FLAG_DIRTY);
-                    insertCharAtPosList(&EC.List, pr.character, EC.Cursor.Y, EC.Cursor.X);
-                    EC.Cursor.X++;
-                }
-            
-                SET_FLAG_LOCAL(FLAG_RENDER);
-                fixCursorPossition();
-            }
-            
-        }
-#endif
     }
+
     return 0;
 }

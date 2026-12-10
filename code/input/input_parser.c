@@ -13,16 +13,16 @@ static inline bool32 emit_key(input_event *ev, special_key_code key, u8 mods){
 
 static bool32 ss3_dispatch(u8 final, input_event *ev){
     switch(final){
-        case 'A': return emit_key(ev, KEY_UP, 0);
-        case 'B': return emit_key(ev, KEY_DOWN, 0);
-        case 'C': return emit_key(ev, KEY_RIGHT, 0);
-        case 'D': return emit_key(ev, KEY_LEFT, 0);
-        case 'H': return emit_key(ev, KEY_HOME, 0);
-        case 'F': return emit_key(ev, KEY_END, 0);
-        case 'P': return emit_key(ev, KEY_F1, 0);
-        case 'Q': return emit_key(ev, KEY_F2, 0);
-        case 'R': return emit_key(ev, KEY_F3, 0);
-        case 'S': return emit_key(ev, KEY_F4, 0);
+        case 'A': return emit_key(ev, SKEY_UP, 0);
+        case 'B': return emit_key(ev, SKEY_DOWN, 0);
+        case 'C': return emit_key(ev, SKEY_RIGHT, 0);
+        case 'D': return emit_key(ev, SKEY_LEFT, 0);
+        case 'H': return emit_key(ev, SKEY_HOME, 0);
+        case 'F': return emit_key(ev, SKEY_END, 0);
+        case 'P': return emit_key(ev, SKEY_F1, 0);
+        case 'Q': return emit_key(ev, SKEY_F2, 0);
+        case 'R': return emit_key(ev, SKEY_F3, 0);
+        case 'S': return emit_key(ev, SKEY_F4, 0);
     }
     return false;
 }
@@ -63,35 +63,35 @@ static bool32 csi_dispatch(vt_parser *p, u8 final, input_event *ev){
     u8 mods = csi_modifiers(p);
 
     switch(final){
-        case 'A': return emit_key(ev, KEY_UP, mods);
-        case 'B': return emit_key(ev, KEY_DOWN, mods);
-        case 'C': return emit_key(ev, KEY_RIGHT, mods);
-        case 'D': return emit_key(ev, KEY_LEFT, mods);
-        case 'H': return emit_key(ev, KEY_HOME, mods);
-        case 'F': return emit_key(ev, KEY_END, mods);
-        case 'Z': return emit_key(ev, KEY_TAB, MOD_SHIFT);
+        case 'A': return emit_key(ev, SKEY_UP, mods);
+        case 'B': return emit_key(ev, SKEY_DOWN, mods);
+        case 'C': return emit_key(ev, SKEY_RIGHT, mods);
+        case 'D': return emit_key(ev, SKEY_LEFT, mods);
+        case 'H': return emit_key(ev, SKEY_HOME, mods);
+        case 'F': return emit_key(ev, SKEY_END, mods);
+        case 'Z': return emit_key(ev, SKEY_TAB, MOD_SHIFT);
 
         case '~':
             switch(p1){
-                case 1: case 7: return emit_key(ev, KEY_HOME, mods);
-                case 2:          return emit_key(ev, KEY_INSERT, mods);
-                case 3:          return emit_key(ev, KEY_DELETE, mods);
-                case 4: case 8: return emit_key(ev, KEY_END, mods);
-                case 5:          return emit_key(ev, KEY_PAGE_UP, mods);
-                case 6:          return emit_key(ev, KEY_PAGE_DOWN, mods);
+                case 1: case 7: return emit_key(ev, SKEY_HOME, mods);
+                case 2:          return emit_key(ev, SKEY_INSERT, mods);
+                case 3:          return emit_key(ev, SKEY_DELETE, mods);
+                case 4: case 8: return emit_key(ev, SKEY_END, mods);
+                case 5:          return emit_key(ev, SKEY_PAGE_UP, mods);
+                case 6:          return emit_key(ev, SKEY_PAGE_DOWN, mods);
 
-                case 11: return emit_key(ev, KEY_F1, mods);
-                case 12: return emit_key(ev, KEY_F2, mods);
-                case 13: return emit_key(ev, KEY_F3, mods);
-                case 14: return emit_key(ev, KEY_F4, mods);
-                case 15: return emit_key(ev, KEY_F5, mods);
-                case 17: return emit_key(ev, KEY_F6, mods);
-                case 18: return emit_key(ev, KEY_F7, mods);
-                case 19: return emit_key(ev, KEY_F8, mods);
-                case 20: return emit_key(ev, KEY_F9, mods);
-                case 21: return emit_key(ev, KEY_F10, mods);
-                case 23: return emit_key(ev, KEY_F11, mods);
-                case 24: return emit_key(ev, KEY_F12, mods);
+                case 11: return emit_key(ev, SKEY_F1, mods);
+                case 12: return emit_key(ev, SKEY_F2, mods);
+                case 13: return emit_key(ev, SKEY_F3, mods);
+                case 14: return emit_key(ev, SKEY_F4, mods);
+                case 15: return emit_key(ev, SKEY_F5, mods);
+                case 17: return emit_key(ev, SKEY_F6, mods);
+                case 18: return emit_key(ev, SKEY_F7, mods);
+                case 19: return emit_key(ev, SKEY_F8, mods);
+                case 20: return emit_key(ev, SKEY_F9, mods);
+                case 21: return emit_key(ev, SKEY_F10, mods);
+                case 23: return emit_key(ev, SKEY_F11, mods);
+                case 24: return emit_key(ev, SKEY_F12, mods);
 
                 case 200: ev->type = EV_PASTE_START; return true;
                 case 201: ev->type = EV_PASTE_END; return true;
@@ -133,9 +133,9 @@ static bool32 feed_ground(vt_parser *p, u8 b, input_event *ev){
     }
 
     /* Handling singlebyte commands */
-    if(b == '\r' || b == '\n')  return emit_key(ev, KEY_ENTER, 0);
-    if(b == '\t')               return emit_key(ev, KEY_TAB, 0);
-    if(b == 0x7F || b == 0x08)  return emit_key(ev, KEY_BACKSPACE, 0);
+    if(b == '\r' || b == '\n')  return emit_key(ev, SKEY_ENTER, 0);
+    if(b == '\t')               return emit_key(ev, SKEY_TAB, 0);
+    if(b == 0x7F || b == 0x08)  return emit_key(ev, SKEY_BACKSPACE, 0);
     /* Handling singlebyte characters */
     if(b < 0x20)                return emit_char(ev, (u32)b, MOD_CTRL);
     if(b < 0x80)                return emit_char(ev, (u32)b, 0);
@@ -204,7 +204,7 @@ bool32 vt_Feed(vt_parser *p, u8 b, input_event *ev){
                     return false;
                 case 0x1B: // NOTE: Normal alt handling
                     p->state = S_GROUND;
-                    return emit_key(ev, KEY_ESCAPE, MOD_ALT);
+                    return emit_key(ev, SKEY_ESCAPE, MOD_ALT);
                 default: // ESC + printable = Alt + key
                     p->state = S_GROUND;
                     if(b >= 0x20 && b < 0x7F){
@@ -282,7 +282,7 @@ bool32 vt_Timeout(vt_parser *p, input_event *ev){
 
     if(p->state == S_ESC){
         p->state = S_GROUND;
-        return emit_key(ev, KEY_ESCAPE, 0);
+        return emit_key(ev, SKEY_ESCAPE, 0);
     }
 
     if(p->state == S_CSI || p->state == S_SS3){
