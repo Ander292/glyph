@@ -24,12 +24,32 @@ enum{
 
 typedef enum special_key_code{
     SKEY_NONE = 0,
-    SKEY_ESCAPE, SKEY_ENTER, SKEY_TAB, SKEY_BACKSPACE,
-    SKEY_UP, SKEY_DOWN, SKEY_LEFT, SKEY_RIGHT,
-    SKEY_HOME, SKEY_END, SKEY_INSERT, SKEY_DELETE,
-    SKEY_PAGE_UP, SKEY_PAGE_DOWN,
-    SKEY_F1, SKEY_F2, SKEY_F3, SKEY_F4, SKEY_F5, SKEY_F6,
-    SKEY_F7, SKEY_F8, SKEY_F9, SKEY_F10, SKEY_F11, SKEY_F12,
+    SKEY_ESCAPE,
+    SKEY_ENTER,
+    SKEY_TAB,
+    SKEY_BACKSPACE,
+    SKEY_UP,
+    SKEY_DOWN,
+    SKEY_LEFT,
+    SKEY_RIGHT,
+    SKEY_HOME,
+    SKEY_END,
+    SKEY_INSERT,
+    SKEY_DELETE,
+    SKEY_PAGE_UP,
+    SKEY_PAGE_DOWN,
+    SKEY_F1,
+    SKEY_F2,
+    SKEY_F3,
+    SKEY_F4,
+    SKEY_F5,
+    SKEY_F6,
+    SKEY_F7,
+    SKEY_F8,
+    SKEY_F9,
+    SKEY_F10,
+    SKEY_F11,
+    SKEY_F12,
     SKEY_COUNT
 } special_key_code;
 
@@ -50,6 +70,8 @@ typedef struct input_event{
     
 input_event GetNextInputEvent();
 bool32 IsCommand(input_event ev);
+
+
 #define IsPrintable(ev) !IsCommand(ev)
 typedef enum parser_state{
     S_GROUND = 0,   /* Default state, uncertain */
@@ -89,7 +111,7 @@ bool32 vt_Timeout(vt_parser *p, input_event *ev);
 
 void parseConfigFile(const char *config);
 
-extern const char* const command_key_str[];
+extern const char* const special_key_code_str[];
 extern const char* const command_type_str[];
 
 #endif /* INPUT_PARSER_H */

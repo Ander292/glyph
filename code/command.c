@@ -8,6 +8,25 @@
 
 static int oldEditorIndex = 0;
 
+// 0 - y
+// 1 - n
+// 2 - s
+static int staticQuery(){
+    while(true){
+        editorRefreshScreen();
+        input_event ev = GetNextInputEvent();
+        
+        if(IsPrintable(ev)){
+            switch(ev.codepoint & 0xdf){
+                case 'Y': return 0;
+                case 'N': return 1;
+                case 'S': return 2;
+            }
+        }
+    }
+    
+}
+
 static void executeCommand(command_type ct){
     switch(ct){
         case COMMAND_QUIT: {
@@ -18,37 +37,25 @@ static void executeCommand(command_type ct){
                     if(TEST_FLAG_LOCAL(FLAG_DIRTY)){
 
                         postEditorMessage(2*messageDurationDefault, "Unsaved changes (Buffer: %u). Quit? (Yes, No, Save)", BufferIndex);
-                        while(1){
-                            editorRefreshScreen();
-                            read_result rr = io_ReadConsoleInput();
-                            if(rr.type != TYPE_ANSI) continue;
-                            switch(rr.bytes[0] & 0xdf){
-                                case 'Y':
-                                    //CLEAR_FLAG_GLOBAL(GLOBAL_FLAG_RUNNING);
-                                    goto END_WHILE;
-                                case 'N':
-                                    clearEditorMessage();
-                                    return;
-                                case 'S':
-                                    switch(editorSave(focusedState->File, &focusedState->List)){
-                                        case 1: break;
-                                        case 0:
-                                            goto END_WHILE;
-                                        case -1:
-                                            postEditorMessage(messageDurationDefault, "Saving canceled on buffer %d", BufferIndex);
-                                            return;
-                                    }
-                                    break;
-                            }
+RETRY:
+                        switch(staticQuery()){
+                            case 0: break;
+                            case 1: clearEditorMessage(); break;
+                            case 2:
+                                switch(editorSave(focusedState->File, &focusedState->List)){
+                                    case 1: goto RETRY;
+                                    case 0: break;
+                                    case -1:
+                                        postEditorMessage(messageDurationDefault, "Saving canceled on buffer %d", BufferIndex);
+                                        return;
+                                }
                         }
-                        END_WHILE:
                     }
                     CLEAR_FLAG(focusedState->Flags, FLAG_INITIALIZED);
                 }
             }
             CLEAR_FLAG_GLOBAL(GLOBAL_FLAG_RUNNING);
-            break;
-        }
+        } break;
         case COMMAND_OPEN_HELP: {
             const u8 highestEditorIndex = EDITOR_STATE_COUNT-1;
             if(GET_EDITOR_ID() == highestEditorIndex){
@@ -73,22 +80,17 @@ static void executeCommand(command_type ct){
         case COMMAND_LOAD: { // File open
             if(TEST_FLAG_LOCAL(FLAG_DIRTY)){
                 postEditorMessage(4*messageDurationDefault, "Unsaved changes (%u). Proceed? (Yes, No, Save)", GET_EDITOR_ID());
-                while(1){
-                    editorRefreshScreen();
-                    read_result rr = io_ReadConsoleInput();
-                    if(rr.type != TYPE_ANSI) continue;
-                    switch(rr.bytes[0] & 0xdf){
-                        case 'Y':
-                            goto END_WHILE2;
-                        case 'N':
-                            clearEditorMessage();
-                            return;
-                        case 'S':
-                            if(editorSave(EC.File, &EC.List)) break;
-                            goto END_WHILE2;
-                    }
+RETRY2:
+                switch(staticQuery()){
+                    case 0: break;
+                    case 1: clearEditorMessage(); return;
+                    case 2:
+                        switch(editorSave(EC.File, &EC.List)){
+                            case 1: goto RETRY2;
+                            case 0: break;
+                            case -1: return;
+                        }
                 }
-                END_WHILE2:
             }
             string_a *feedback = editorPromtHeader("Enter path:");
             if(feedback != NULL) {
@@ -145,7 +147,7 @@ static void executeCommand(command_type ct){
             }
         }break;
         case COMMAND_FIND: { // Search
-            SEARCH_REPEAT:
+SEARCH_REPEAT:
             string_a *result = editorPromtHeader("Find:");
             if(result->len == 0) {
                 StringFreeHeap((string*)result);
@@ -185,38 +187,43 @@ static void executeCommand(command_type ct){
 
                             editorRefreshScreen();
 
-                            read_result rr;
+                            input_event ev;
                             do{
-                                rr = io_ReadConsoleInput();
-                            }while(rr.size == 0);
+                                ev = GetNextInputEvent();
+                            }while(ev.type != EV_NONE);
 
-                            switch(*rr.bytes){
-                                case '\r':
-                                    // Search further
-                                    resultPtr = StrstrU32(resultPtr + result32->len, result32->data);
+                            if(IsCommand(ev)){
+                                bool32 enable = false;
+                                switch(ev.key & 0xdf){
+                                    case SKEY_ENTER:
+                                        resultPtr = StrstrU32(resultPtr + result32->len, result32->data);
 
-                                    if(TEST_FLAG_GLOBAL(GLOBAL_FLAG_SYNTAX)){
-                                        syntaxHighlight(&EC.List);
-                                    }else{
-                                        resetSyntaxHighlight(&EC.List);
-                                    }
-                                    
-                                    break;
-                                case 'r':
-                                    // Return to old possition
-                                    EC.Cursor = oldCursor;
-                                    ATR_FALLTROUGHT;
-                                case CTRL_KEY('f'):
-                                    StringFreeHeap(result);
-                                    StringFreeHeap(result32);
-                                    goto SEARCH_REPEAT;
-                                    break;
-                                default:
-                                    // Break search
-                                    SyntaxForceU32(p->str, xOffset, TOKEN_NEUTRAL, result32->len);
-                                    resultPtr = NULL;
-                                    goto WHILE_END;
-                                    break;
+                                        if(TEST_FLAG_GLOBAL(GLOBAL_FLAG_SYNTAX)){
+                                            syntaxHighlight(&EC.List);
+                                        }else{
+                                            resetSyntaxHighlight(&EC.List);
+                                        }
+
+                                        break;
+                                    case 'R':
+                                        // Return to old possition
+                                        EC.Cursor = oldCursor;
+                                        enable = true;
+                                        ATR_FALLTROUGHT;
+                                    case 'F':
+                                        if(ev.modifiers == MOD_CTRL || enable){
+                                            StringFreeHeap(result);
+                                            StringFreeHeap(result32);
+                                            goto SEARCH_REPEAT;
+                                        }
+                                        break;                                        
+                                    default:
+                                        // Break search
+                                        SyntaxForceU32(p->str, xOffset, TOKEN_NEUTRAL, result32->len);
+                                        resultPtr = NULL;
+                                        goto WHILE_END;
+                                        break;
+                                }
                             }
                         }
                     }

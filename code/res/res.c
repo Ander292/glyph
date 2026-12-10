@@ -179,6 +179,7 @@ const char defaultConfig[] =
 ;
 const u64 defaultConfigLength = sizeof(defaultConfig) - 1;
 
+#if 0
 const command_type default_keybind[KEYBIND_COUNT] = {
     [KEY_CTRL_Q] = COMMAND_QUIT,
     [KEY_CTRL_E] = COMMAND_OPEN_HELP,
@@ -227,3 +228,70 @@ const command_type default_keybind[KEYBIND_COUNT] = {
 
 command_type keybind[KEYBIND_COUNT];
 command_type loaded_keybind[KEYBIND_COUNT];
+#else
+const command_type default_keybind[TABLE_COUNT][TABLE_KEY_COUNT] = {
+    [UNMOD_TABLE_INDEX] = {
+        [SKEY_NONE] = COMMAND_UNBOUND, // Always unbound
+
+        [SKEY_ESCAPE] = COMMAND_NEUTRAL,
+        [SKEY_ENTER] = COMMAND_NEWLINE,
+        [SKEY_TAB] = COMMAND_TAB,
+        [SKEY_BACKSPACE] = COMMAND_BACKSPACE,
+        [SKEY_UP] = COMMAND_UP,
+        [SKEY_DOWN] = COMMAND_DOWN,
+        [SKEY_LEFT] = COMMAND_LEFT,
+        [SKEY_RIGHT] = COMMAND_RIGHT,
+        [SKEY_HOME] = COMMAND_HOME,
+        [SKEY_END] = COMMAND_END,
+        [SKEY_INSERT] = COMMAND_INSERT,
+        [SKEY_DELETE] = COMMAND_DELETE,
+        [SKEY_PAGE_UP] = COMMAND_PAGEUP,
+        [SKEY_PAGE_DOWN] = COMMAND_PAGEDOWN,
+
+        // [SKEY_F1] = COMMAND_NEUTRAL,
+        // [SKEY_F2] = COMMAND_NEUTRAL,
+        // [SKEY_F3] = COMMAND_NEUTRAL,
+        // [SKEY_F4] = COMMAND_NEUTRAL,
+        // [SKEY_F5] = COMMAND_NEUTRAL,
+        // [SKEY_F6] = COMMAND_NEUTRAL,
+        // [SKEY_F7] = COMMAND_NEUTRAL,
+        // [SKEY_F8] = COMMAND_NEUTRAL,
+        // [SKEY_F9] = COMMAND_NEUTRAL,
+        // [SKEY_F10] = COMMAND_NEUTRAL,
+        // [SKEY_F11] = COMMAND_NEUTRAL,
+        // [SKEY_F12] = COMMAND_NEUTRAL,
+        // [COMMAND_KEY('A')] = COMMAND_NEUTRAL,
+    },
+    [CTRL_TABLE_INDEX] = {
+        [SKEY_UP] = COMMAND_OFFSET_UP,
+        [SKEY_DOWN] = COMMAND_OFFSET_DOWN,
+        [SKEY_RIGHT] = COMMAND_SKIP_WORD_RIGHT,
+        [SKEY_LEFT] = COMMAND_SKIP_WORD_LEFT,
+        [SKEY_DELETE] = COMMAND_REMOVE_WORD_RIGHT,
+
+        [COMMAND_KEY('Q')] = COMMAND_QUIT,
+        [COMMAND_KEY('E')] = COMMAND_OPEN_HELP,
+        [COMMAND_KEY('S')] = COMMAND_SAVE,
+        [COMMAND_KEY('O')] = COMMAND_LOAD,
+        [COMMAND_KEY('N')] = COMMAND_SHOWNUMBER_TOGGLE,
+        [COMMAND_KEY('T')] = COMMAND_SHOWHEADER_TOGGLE,
+        [COMMAND_KEY('P')] = COMMAND_SYNTAX,
+        [COMMAND_KEY('G')] = COMMAND_GOTO_LINE,
+        [COMMAND_KEY('F')] = COMMAND_FIND,
+        [COMMAND_KEY('U')] = COMMAND_SWITCH_CHARSET,
+        [COMMAND_KEY('R')] = COMMAND_TOGGLE_READONLY,
+        [COMMAND_KEY('W')] = COMMAND_REMOVE_WORD_LEFT,
+        [COMMAND_KEY('H')] = COMMAND_REMOVE_WORD_LEFT,
+    },
+    [ALT_TABLE_INDEX] = {
+        [SKEY_UP] = COMMAND_MOVE_ROW_UP,
+        [SKEY_DOWN] = COMMAND_MOVE_ROW_DOWN,
+        [SKEY_RIGHT] = COMMAND_NEXT_BUFFER,
+        [SKEY_LEFT] = COMMAND_PREV_BUFFER
+    },
+    [SHIFT_TABLE_INDEX] = {},
+    [CTRL_ALT_TABLE_INDEX] = {}
+};
+command_type keybind[TABLE_COUNT][TABLE_KEY_COUNT];
+command_type loaded_keybind[TABLE_COUNT][TABLE_KEY_COUNT];
+#endif

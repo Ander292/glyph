@@ -167,10 +167,7 @@ static bool32 feed_ground(vt_parser *p, u8 b, input_event *ev){
     p->utf8_need--;
     if(p->utf8_need != 0) return false;
     else{
-        u32 cp = 0;
-        u8 n = p->utf8_len;
-
-        cp = mutibyteToWchar32(p->utf8, p->utf8_len);
+        u32 cp = mutibyteToWchar32(p->utf8, p->utf8_len);
 
         p->utf8_len = 0;
         return emit_char(ev, cp, 0);

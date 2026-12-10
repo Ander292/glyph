@@ -16,7 +16,7 @@ READ_AGAIN:
         read_input_chunk_error_type status = io_ReadInputChunk(&GlobalInputChunk, TIMEOUT_MS);
         if(status == READ_INPUT_ERROR_TIMEOUT){
             input_event ev;
-            if(vt_timeout(&GlobalParser, &ev)) return ev;
+            if(vt_Timeout(&GlobalParser, &ev)) return ev;
         }
     
         if(status < 0) Die("GetNextInputEvent fatal error %d", status);
@@ -25,8 +25,10 @@ READ_AGAIN:
     bool32 done = false;
     input_event ev;
     while(!done){
-        done = vt_feed(&GlobalParser, GlobalInputChunk.bytes[GlobalCounter++], &ev);
+        done = vt_Feed(&GlobalParser, GlobalInputChunk.bytes[GlobalCounter++], &ev);
         if(GlobalCounter == GlobalInputChunk.size) goto READ_AGAIN;
     }
+
+    return ev;
 }
 

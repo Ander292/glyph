@@ -1,4 +1,5 @@
 #include "parser.h"
+#include "res/command_types.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -35,7 +36,12 @@ void parseConfigFile(const char *config){
             continue;
         }
 
-        // key : command
+        // +++ key : command
+        // +-- Q : COMMAND_QUIT
+        bool32 ctrl = (*(readBufferPtr++) == '+'),
+        shift = (*(readBufferPtr++) == '+'), 
+        alt = (*(readBufferPtr++) == '+');
+
         char *firstWord = strtok(readBufferPtr, ":");
         char *secondWord = strtok(NULL, "\n");
         bool32 foundCommand = false, foundKeybind = false;
@@ -47,14 +53,30 @@ void parseConfigFile(const char *config){
        
         firstWord = trim_whitespace(firstWord);
         secondWord = trim_whitespace(secondWord);
-        for(size_t i = 0; i < KEYBIND_COUNT; i++){
-            if(!strcmp(firstWord, command_key_str[i])){
+        for(u32 i = 0; i < TABLE_KEY_COUNT; i++){
+            if(
+                (i < SKEY_COUNT && !strcmp(firstWord, special_key_code_str[i])) ||
+                (i >= SKEY_COUNT && ((firstWord[i] & 0xdf) >= 'A') && ((firstWord[i] & 0xdf) <= 'Z'))
+            ){
                 foundKeybind = true;
 
-                for(size_t j = 0; j < COMMAND_COUNT; j++){
-                    if(!strcmp(secondWord, command_type_str[j])){
+                for(command_type currentCommand = 0; currentCommand < COMMAND_COUNT; currentCommand++){
+                    if(!strcmp(secondWord, command_type_str[currentCommand])){
                         foundCommand = true;
-                        loaded_keybind[i] = j;
+                        input_event ev = {0};
+                        if(firstWord[1] == 0){
+                            ev.type = EV_CHAR;
+                            ev.codepoint = firstWord[0] & 0xdf;
+                        }else{
+                            ev.type = EV_KEY;
+                            ev.key = i;
+                        }
+
+                        ev.modifiers = ((ctrl ? MOD_CTRL : 0) | (shift ? MOD_SHIFT : 0) | (alt ? MOD_ALT : 0));
+
+                        int_pair index = getKeybindIndex(ev);
+                        loaded_keybind[index.Y][index.X] = currentCommand;
+
                         break;
                     }
                 }

@@ -17,7 +17,10 @@ New-Item -Type Directory -Force -Path "$BuildDir" | Out-Null
 $Sources = @(
     "main.c"
 
-    "input_parser.c"
+    "input/config_parser.c"
+    "input/input_parser.c"
+    "input/input.c"
+
     "system/io.c"
 
     "res/res.c"
@@ -77,8 +80,8 @@ $ResourceObj = Join-Path $RootDir "build/icon.obj"
 if($mode -eq "build" -OR $mode -eq "buildP" -OR $mode -eq "full"){
     Remove-Item "$TempSrc" -Force -ErrorAction SilentlyContinue | Out-Null
 
-    & $EnumToStrBin "$CodeDir/res/command_types.h" "$TempSrc" "command_key"
     & $EnumToStrBin "$CodeDir/res/command_types.h" "$TempSrc" "command_type"
+    & $EnumToStrBin "$CodeDir/input/parser.h" "$TempSrc" "special_key_code"
 
     windres "$ResourceDir/icon.rc" "-I$ResourceDir" -O coff -o "$ResourceObj"
 }

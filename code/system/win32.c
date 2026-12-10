@@ -360,7 +360,7 @@ i32 io_ReadInputChunk(input_chunk *out, i32 timeoutMs){
     }
 
     DWORD dwFeedback;
-    DWORD dwResult = ReadFile(hStdin, out->bytes, sizeof(out->bytes), dwFeedback, NULL);
+    DWORD dwResult = ReadFile(hStdin, out->bytes, sizeof(out->bytes), &dwFeedback, NULL);
 
     if(!dwResult){
         if(out->size == 0) return READ_INPUT_ERROR_EOF;

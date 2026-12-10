@@ -1,5 +1,6 @@
 #include "system/io.h"
 #include "input/parser.h"
+#include "res/command_types.h"
 #include "main.h"
 #include "res/res.h"
 
@@ -12,7 +13,6 @@
 static global_editor_state E = {0};
 static string_a GlobalWriteBuffer = {0};
 static console_info GlobalConsoleInfo = {0};
-static vt_parser GlobalParser = {0};
 
 char configPath[512] = {0};
 
@@ -241,13 +241,14 @@ static void stringIntoInput(const char *str, int64 len){
         //u32 byteCount = charGetByteCount(c);
 
         input_event ev;
-        if(c < 0x20) ev = EVENT_FROM_CTRL_CHAR(c);
+        if(c == '\n' && TEST_FLAG_LOCAL(FLAG_NEWLINE_ENTER)) ev = EVENT_FROM_SKEY(SKEY_ENTER);
+        else continue;
+        if(c == '\r') ev = EVENT_FROM_SKEY(SKEY_ENTER);
+        else if(c < 0x20) ev = EVENT_FROM_CTRL_CHAR(c);
         else ev = EVENT_FROM_CHAR(c);
 
-        
-        
-        switch(pr.type){
-            case RESULT_TYPE_CHAR:
+        switch(ev.type){
+            case EV_CHAR:
                 while(EC.Cursor.Y > currentRow){
                     currentRow++;
                     currentNode = currentNode->next;
@@ -256,14 +257,14 @@ static void stringIntoInput(const char *str, int64 len){
                     currentRow--;
                     currentNode = currentNode->prev;
                 }
-
-                InsertCharAtPosU32((string_u32*)currentNode->str, pr.character, EC.Cursor.X, 0);
+                InsertCharAtPosU32((string_u32*)currentNode->str, ev.codepoint, EC.Cursor.X, 0);
                 //insertCharAtPosList(&EC.List, pr.character, EC.Cursor.Y, EC.Cursor.X);
                 EC.Cursor.X++;
                 break;
-            case RESULT_TYPE_COMMAND:
-                executeCommand(translateCommandKey(pr.command));
+            case EV_KEY:
+                executeCommand(translateKey(ev));
                 break;
+            default: Die("Should happen");
         }
     }
 
@@ -553,8 +554,10 @@ static string_a *editorPromtHeader(char *promt){
         input_event ev = GetNextInputEvent();
         if(IsCommand(ev)){
             switch(ev.key & 0xdf){
+                case 'Q': 
+                    if(!(ev.modifiers & MOD_CTRL)) break;
+                    ATR_FALLTROUGHT;
                 case SKEY_ESCAPE:
-                case 'Q': if(!(ev.modifiers & MOD_CTRL)) break;
                     clearEditorMessage();
                     StringFreeHeap(strBuffer);
                     return NULL;
@@ -573,6 +576,8 @@ static string_a *editorPromtHeader(char *promt){
             break;
         }
     }
+
+    return NULL; // NOTE: There was a problem here
 }
 #include "command.c"
 

@@ -187,4 +187,77 @@ parser_result parser_ParseInput(read_result rr){
 
     return result;
 }
+
+#if 0
+typedef enum command_key{
+    KEY_UNMAPPED,
+    KEY_CTRL_Q,
+    KEY_CTRL_E,
+    KEY_CTRL_S,
+    KEY_CTRL_O,
+
+    KEY_CTRL_N,
+    KEY_CTRL_T,
+    KEY_CTRL_P,
+    
+    KEY_CTRL_G,
+    KEY_CTRL_F,
+    KEY_CTRL_U,
+    KEY_CTRL_R,
+
+    KEY_CTRL_W,
+    KEY_CTRL_H, // KEY_BACKSPACE, 127
+
+    KEY_CTRL_L,
+
+    KEY_CTRL_A,
+    KEY_CTRL_B,
+    KEY_CTRL_D,
+    KEY_CTRL_K,
+    KEY_CTRL_X,
+    KEY_CTRL_Y,
+    KEY_CTRL_Z,
+
+    KEY_CTRL_BACKSLASH,
+    KEY_CTRL_RIGHT_BRACKET,
+    KEY_CTRL_CARET,
+    KEY_CTRL_UNDERSCORE,
+
+    KEY_ESCAPE,
+    KEY_DELETE,
+    KEY_NEWLINE,
+    KEY_CARRIAGE,
+    KEY_TAB,
+    KEY_BACKSPACE, //127
+    KEY_CTRL_BACKSPACE,
+    KEY_ALT_BACKSPACE,
+
+    KEY_UP_ARROW,
+    KEY_LEFT_ARROW,
+    KEY_RIGHT_ARROW,
+    KEY_DOWN_ARROW,
+
+    KEY_PAGEUP,
+    KEY_PAGEDOWN,
+    KEY_HOME,
+    KEY_END,
+
+    KEY_INSERT,
+    KEY_CTRL_DELETE,
+    KEY_ALT_DELETE,    
+
+    KEY_CTRL_UP_ARROW,
+    KEY_CTRL_DOWN_ARROW,
+    KEY_CTRL_RIGHT_ARROW,
+    KEY_CTRL_LEFT_ARROW,
+
+    
+    KEY_ALT_UP_ARROW,
+    KEY_ALT_DOWN_ARROW,
+    KEY_ALT_RIGHT_ARROW,
+    KEY_ALT_LEFT_ARROW,
+
+    KEYBIND_COUNT
+} command_key;
+#endif
 #endif
