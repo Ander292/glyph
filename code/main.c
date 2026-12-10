@@ -1,5 +1,5 @@
 #include "system/io.h"
-#include "input_parser.h"
+#include "input/parser.h"
 #include "main.h"
 #include "res/res.h"
 
@@ -12,6 +12,7 @@
 static global_editor_state E = {0};
 static string_a GlobalWriteBuffer = {0};
 static console_info GlobalConsoleInfo = {0};
+static vt_parser GlobalParser = {0};
 
 char configPath[512] = {0};
 
@@ -243,7 +244,7 @@ static void stringIntoInput(const char *str, int64 len){
         // read_result rr = {0};
         // rr.size = byteCount;
         // *(u32*)rr.bytes = c;
-
+#if 0
         parser_result pr = parser_ParseInput(rr);
         switch(pr.type){
             case RESULT_TYPE_CHAR:
@@ -264,6 +265,9 @@ static void stringIntoInput(const char *str, int64 len){
                 executeCommand(translateCommandKey(pr.command));
                 break;
         }
+#else
+#error "Need to rewamp"
+#endif
     }
 
     PrintA(ESC_SHOW_CURSOR);
@@ -667,6 +671,31 @@ int main(int argc, char *argv[]){
             CLEAR_FLAG_LOCAL(FLAG_RENDER);
         }
 
+#if 1
+        input_event ev = GetNextInputEvent();
+        if(ev.type != EV_NONE){
+            switch(ev.type){
+                case EV_CHAR:
+                    if(!TEST_FLAG_LOCAL(FLAG_READONLY)){
+                    SET_FLAG_LOCAL(FLAG_DIRTY);
+                        insertCharAtPosList(&EC.List, ev.codepoint, EC.Cursor.Y, EC.Cursor.X);
+                        EC.Cursor.X++;
+                    }
+                    break;
+                case EV_KEY: // TODO: Translate to old keybinds and translate
+                    //executeCommand(translateCommandKey(pr.command));
+                    break;
+    
+                // TODO: Implement later
+                case EV_PASTE_START:
+                case EV_PASTE_END:
+                    break;
+            }   
+            
+            SET_FLAG_LOCAL(FLAG_RENDER);
+            fixCursorPossition();
+        }
+#else
         read_result r = io_ReadConsoleInput();
         if(r.bytes[0] != 0){
             parser_result pr = parser_ParseInput(r);
@@ -679,11 +708,12 @@ int main(int argc, char *argv[]){
                     EC.Cursor.X++;
                 }
             
+                SET_FLAG_LOCAL(FLAG_RENDER);
+                fixCursorPossition();
             }
-            SET_FLAG_LOCAL(FLAG_RENDER);
-            fixCursorPossition();
+            
         }
+#endif
     }
-
     return 0;
 }

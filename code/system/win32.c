@@ -8,7 +8,6 @@
 #include <stdio.h>
 #include <io.h>
 #include <windows.h>
-// #include <Shlobj.h>
 #include <locale.h>
 
 #include "res/escape.h"
@@ -350,6 +349,25 @@ bool32 io_GetHomeDir(char *outPath, size_t size){
     }
 
     return ok;
+}
+
+i32 io_ReadInputChunk(input_chunk *out, i32 timeoutMs){
+    DWORD dwRes = WaitForSingleObject(hStdin, timeoutMs);
+    if(dwRes & (WAIT_ABANDONED | WAIT_FAILED)){
+        return READ_INPUT_ERROR_FAILED;
+    }else if(dwRes & WAIT_TIMEOUT){
+        return READ_INPUT_ERROR_TIMEOUT;
+    }
+
+    DWORD dwFeedback;
+    DWORD dwResult = ReadFile(hStdin, out->bytes, sizeof(out->bytes), dwFeedback, NULL);
+
+    if(!dwResult){
+        if(out->size == 0) return READ_INPUT_ERROR_EOF;
+        else return READ_INPUT_ERROR_FAILED;
+    }
+
+    else return READ_INPUT_ERROR_SUCESS;
 }
 
 #endif

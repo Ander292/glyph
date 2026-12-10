@@ -1,9 +1,6 @@
 #ifndef SYS_IO_H
 #define SYS_IO_H
 
-//#define WINDOWS
-//#define UNIX
-
 #include "types.h"
 #include "res/escape.h"
 
@@ -14,6 +11,14 @@
 
 #define TIMEOUT_MS 100
 
+typedef enum read_input_chunk_error_type{
+    READ_INPUT_ERROR_FAILED = -3,
+    READ_INPUT_ERROR_TIMEOUT,
+    READ_INPUT_ERROR_EOF,
+    READ_INPUT_ERROR_SUCESS = 0,
+} read_input_chunk_error_type;
+
+#if 0
 typedef enum read_result_type{
     TYPE_EMPTY,
     TYPE_ANSI,
@@ -27,11 +32,19 @@ typedef struct read_result{
 
     u8 bytes[8];
 } read_result;
+#endif
 
 typedef struct console_info{
     int Rows, Cols;
     time_t CurrentTime;
 } console_info;
+
+#define INPUT_CHUNK_SIZE 64
+typedef struct input_chunk{
+    char bytes[INPUT_CHUNK_SIZE];
+    u32 size;
+}input_chunk;
+
 
 #if defined WINDOWS
 typedef void* fHandle;
@@ -46,11 +59,8 @@ typedef int fHandle;
 typedef int fHandle;
 #endif
 
-//void io_SetCursorPossition(u32 x, u32 y);
-read_result io_ReadConsoleInput();
+//read_result io_ReadConsoleInput();
 
-// void term_DisableRawMode();
-// void term_EnableRawMode();
 void term_PrepareConsole();
 console_info term_GetConsoleSystemInfo();
 
@@ -59,17 +69,7 @@ void Die(const char *format, ...);
 
 //u32 io_WriteOutput(const char *src, u32 size);
 #define PrintA(str) io_WriteOutput(str, strlen(str))
-
-static inline i32 charGetByteCount(char c){
-    if(c == 0) return 0;
-    if((c & 0x80) == 0) return 1;
-    if((c & 0xE0) == 0xC0) return 2;
-    if((c & 0xF0) == 0xE0) return 3;
-    if((c & 0xF8) == 0xF0) return 4;
-
-    return 0;
-}
-
+#if 0
 static inline read_result createFromChar32(wchar32 c){
     u32 charC = charGetByteCount(c);
 
@@ -82,6 +82,8 @@ static inline read_result createFromChar32(wchar32 c){
 
     return rr;
 }
+#endif
+i32 io_ReadInputChunk(input_chunk *out, i32 timeoutMs);
 
 i64 io_GetFileSize(const char *filePath);
 i64 io_ReadWholeFile(const char *filePath, char *destBuffer, u32 maxBufferSize);

@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+
+#if 0
 static inline void universalCheck(char character, u32 *byteCountAdr){
     if(((character >= 'a' && character <= 'z') || 
         (character >= 'A' && character <= 'Z')) && *byteCountAdr < 2) *byteCountAdr = 2; 
@@ -13,6 +15,7 @@ static inline void universalCheck(char character, u32 *byteCountAdr){
         || character == 'O') && *byteCountAdr < 4) *byteCountAdr = 4;
     if(character == ';') *byteCountAdr = 6;
 }
+#endif
 
 #ifdef WINDOWS
 #include "win32.c"
@@ -22,6 +25,7 @@ static inline void universalCheck(char character, u32 *byteCountAdr){
 #warning "Platform not defined"
 #endif
 
+#if 0
 read_result io_ReadConsoleInput(){
     read_result result = {0};
 
@@ -53,6 +57,7 @@ read_result io_ReadConsoleInput(){
 
     return result;
 }
+#endif
 
 static inline u32 getInputOutputErrorCode(){
 #if defined WINDOWS
@@ -82,13 +87,10 @@ void Die(const char *format, ...){
     vsnprintf(str, sizeof(str), format, args);
     va_end(args);
 
-#if 1
     u32 errCode = getInputOutputErrorCode();
     char *errStr = getInputOutputErrorString();
     printf(ESC_CLEAR_SCREEN "%s : (%u) %s\n", str, errCode, errStr);
-#else
-    printf(ESC_CLEAR_SCREEN "%s : (%u) %s\n", str, errno, strerror(errno));
-#endif
+
     readByte();
     exit(1);
 }
