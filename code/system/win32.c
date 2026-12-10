@@ -353,7 +353,7 @@ bool32 io_GetHomeDir(char *outPath, size_t size){
 
 i32 io_ReadInputChunk(input_chunk *out, i32 timeoutMs){
     DWORD dwRes = WaitForSingleObject(hStdin, timeoutMs);
-    if(dwRes & (WAIT_ABANDONED | WAIT_FAILED)){
+    if((dwRes & WAIT_ABANDONED) || (dwRes == WAIT_FAILED)){
         return READ_INPUT_ERROR_FAILED;
     }else if(dwRes & WAIT_TIMEOUT){
         return READ_INPUT_ERROR_TIMEOUT;

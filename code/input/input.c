@@ -19,7 +19,7 @@ READ_AGAIN:
             if(vt_Timeout(&GlobalParser, &ev)) return ev;
         }
     
-        if(status < 0) Die("GetNextInputEvent fatal error %d", status);
+        else if(status < 0) Die("GetNextInputEvent fatal error %d", status);
     }
 
     bool32 done = false;

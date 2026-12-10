@@ -137,7 +137,7 @@ static bool32 feed_ground(vt_parser *p, u8 b, input_event *ev){
     if(b == '\t')               return emit_key(ev, SKEY_TAB, 0);
     if(b == 0x7F || b == 0x08)  return emit_key(ev, SKEY_BACKSPACE, 0);
     /* Handling singlebyte characters */
-    if(b < 0x20)                return emit_char(ev, (u32)b, MOD_CTRL);
+    if(b < 0x20)                return emit_char(ev, (u32)UNCTRL_KEY(b), MOD_CTRL);
     if(b < 0x80)                return emit_char(ev, (u32)b, 0);
 
     /* UTF-8 byte. If its the first encountered check byte count */

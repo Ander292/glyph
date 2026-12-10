@@ -55,8 +55,12 @@ void parseConfigFile(const char *config){
         secondWord = trim_whitespace(secondWord);
         for(u32 i = 0; i < TABLE_KEY_COUNT; i++){
             if(
-                (i < SKEY_COUNT && !strcmp(firstWord, special_key_code_str[i])) ||
-                (i >= SKEY_COUNT && ((firstWord[i] & 0xdf) >= 'A') && ((firstWord[i] & 0xdf) <= 'Z'))
+                ((i >= SKEY_COUNT) && (
+                    firstWord[0] && firstWord[1] == 0 &&
+                    ((firstWord[0] & 0xdf) >= 'A') && ((firstWord[1] & 0xdf) <= 'Z')                    
+                )) ||
+                (firstWord[1] != 0 && i < SKEY_COUNT && !strcmp(firstWord, special_key_code_str[i]))
+                
             ){
                 foundKeybind = true;
 
