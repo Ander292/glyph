@@ -23,3 +23,5 @@ READ_AGAIN:
         if(GlobalCounter == GlobalInputChunk.size) goto READ_AGAIN;
     }
 }
+
+command_key 

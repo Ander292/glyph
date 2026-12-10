@@ -217,6 +217,9 @@ static int editorSave(char *path, string_list *src){
 }
 
 static void stringIntoInput(const char *str, int64 len){
+#if 1
+    return;
+#else
     string_u32 *inputString = BufferCreateFromStringU32(str, len);
 
     PrintA(ESC_HIDE_CURSOR);
@@ -244,7 +247,6 @@ static void stringIntoInput(const char *str, int64 len){
         // read_result rr = {0};
         // rr.size = byteCount;
         // *(u32*)rr.bytes = c;
-#if 0
         parser_result pr = parser_ParseInput(rr);
         switch(pr.type){
             case RESULT_TYPE_CHAR:
@@ -265,13 +267,11 @@ static void stringIntoInput(const char *str, int64 len){
                 executeCommand(translateCommandKey(pr.command));
                 break;
         }
-#else
-#error "Need to rewamp"
-#endif
     }
 
     PrintA(ESC_SHOW_CURSOR);
     if(wasRdonly) SET_FLAG_LOCAL(FLAG_RDONLY);
+#endif
 }
 
 static int editorLoadFile(u8 index){ //string_list *dest, const char *path
@@ -569,8 +569,10 @@ static inline void updateStatus(){
     }
 #endif
 }
-
 static string_a *editorPromtHeader(char *promt){
+#if 1
+    return NULL;
+#else
     char *format = "%s : %s";
     string_a *strBuffer = StringCreateHeapA(64);
     NullTerminateStringA(strBuffer);
@@ -603,8 +605,8 @@ static string_a *editorPromtHeader(char *promt){
                 break;
         }
     }
+#endif
 }
-
 #include "command.c"
 
 static void loadAndParseConfigFile(){    
