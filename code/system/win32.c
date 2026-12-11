@@ -352,6 +352,7 @@ bool32 io_GetHomeDir(char *outPath, size_t size){
 }
 
 i32 io_ReadInputChunk(input_chunk *out, i32 timeoutMs){
+    out->size = 0;
     DWORD dwRes = WaitForSingleObject(hStdin, timeoutMs);
     if((dwRes & WAIT_ABANDONED) || (dwRes == WAIT_FAILED)){
         return READ_INPUT_ERROR_FAILED;
@@ -361,7 +362,7 @@ i32 io_ReadInputChunk(input_chunk *out, i32 timeoutMs){
 
     DWORD dwFeedback;
     DWORD dwResult = ReadFile(hStdin, out->bytes, sizeof(out->bytes), &dwFeedback, NULL);
-
+    out->size = dwFeedback;
     if(!dwResult){
         if(out->size == 0) return READ_INPUT_ERROR_EOF;
         else return READ_INPUT_ERROR_FAILED;

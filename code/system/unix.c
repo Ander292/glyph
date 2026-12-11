@@ -249,6 +249,8 @@ bool32 io_GetHomeDir(char *outPath, size_t size){
 }
 
 i32 io_ReadInputChunk(input_chunk *out, i32 timeoutMs){
+    out->size = 0;
+    
     int             retval;
     fd_set          rfds;
     struct timeval  tv;
@@ -268,6 +270,7 @@ i32 io_ReadInputChunk(input_chunk *out, i32 timeoutMs){
     if(retval == -1) return READ_INPUT_ERROR_FAILED;
     else if(retval){
         retval = read(STDIN_FILENO, out->bytes, sizeof(out->bytes));
+        out->size = retval;
         if(retval == 0) return READ_INPUT_ERROR_EOF;
         else return READ_INPUT_ERROR_SUCESS;
 
