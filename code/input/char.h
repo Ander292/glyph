@@ -13,8 +13,8 @@ static inline i32 charGetByteCount(u8 c){
     return 0;
 }
 
-static inline wchar32 mutibyteToWchar32(char utf8[4], u8 len){
-    wchar32 cp = 0;
+static inline wchar32 multibyteToWchar32(const char utf8[4], u8 len){
+    wchar32 cp = utf8[0];
 
     if(len == 2)      cp = ((u32)(utf8[0] & 0x1F) << 6)  | (utf8[1] & 0x3F);
     else if(len == 3) cp = ((u32)(utf8[0] & 0x0F) << 12) | ((u32)(utf8[1] & 0x3F) << 6) | (utf8[2] & 0x3F);
@@ -54,6 +54,6 @@ static inline u32 wchar32ToMultibyte(wchar32 cp, char out[4]){
     return 0;
 }
 
-#define multibyteToWchar32L(utf8) mutibyteToWchar32(utf8, charGetByteCount(*utf8))
+#define multibyteToWchar32L(utf8) multibyteToWchar32(utf8, charGetByteCount(*utf8))
 
 #endif /* CHAR_H */

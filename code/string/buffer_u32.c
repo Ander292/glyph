@@ -46,33 +46,17 @@ void StringAppendEndU32(string_u32 *str, const char *c, u32 size){
     char *tokenStart = (char*)(str->tokenId + str->len);
     memset(tokenStart, 0, size);
     
-    //str->len += size;
-    //memcpy(dataStart, c, size);
-    
     for(u32 i = 0; i < size;){
-        u32 byteCount = charGetByteCount(c[i]);
-        debug_check(byteCount == 0) 
-            Die("Invalid utf8 character was detected");
+        i32 byteCount = charGetByteCount(c[i]);
         if(byteCount == 0){
             i++;
             continue;
         }
-        char *writePtr = (char*)(str->data + str->len);
-        
-        memcpy(writePtr, c + i, byteCount);
+        wchar32 wideChar = multibyteToWchar32(c+i,byteCount);        
 
-        if(4 - byteCount > 0){
-            memset(writePtr + byteCount, 0, 4 - byteCount);
-        }
-
+        str->data[str->len++] = wideChar;
         i += byteCount;
-        str->len++;
-
-        debug_check(i > size){ // If we copied more than what was the size then we had an incomplete utf32 char
-            Die("StringAppendEndU32 found an incomplete utf8 character. c:%x bc:%u", (u32*)writePtr, byteCount);
-        }
     }
-    memset(tokenStart, 0, size);
 }
 
 void OverrunBufferWithU32(string_u32 *str, const char *c, u32 size){
@@ -231,8 +215,12 @@ void TranslateToUtf8(string_a *dest, string_u32 *src){
     // TODO: Handle tokens
     dest->len = 0;
     for(u32 i = 0; i < src->len; i++){
-        const char *currentChar = (char*)(src->data + i);
-        StringAppendEndA(dest, currentChar, charGetByteCount(*currentChar));
+        wchar32 current = src->data[i];
+        char utf8[4];
+        u32 charCount = wchar32ToMultibyte(current, utf8);
+
+        //const char *currentChar = (char*)(src->data + i);
+        StringAppendEndA(dest, utf8, charCount);
     }
 }
 void PrintBufferU32(string_u32 *str){

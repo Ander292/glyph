@@ -227,7 +227,7 @@ static void stringIntoInput(const char *str, int64 len){
     u32 totalPercents = (GlobalConsoleInfo.Cols / 4);
     u32 lenPerPercent = len / MAX_VAL(totalPercents, 1);
     //u32 percent = 0;
-    
+
     list_node *currentNode = EC.List.head;
     i32 currentRow = 0;
 
@@ -242,8 +242,8 @@ static void stringIntoInput(const char *str, int64 len){
 
         input_event ev;
         if(c == '\n' && TEST_FLAG_LOCAL(FLAG_NEWLINE_ENTER)) ev = EVENT_FROM_SKEY(SKEY_ENTER);
-        else continue;
-        if(c == '\r') ev = EVENT_FROM_SKEY(SKEY_ENTER);
+        else if(c == '\n') continue;
+        else if(c == '\r') ev = EVENT_FROM_SKEY(SKEY_ENTER);
         else if(c < 0x20) ev = EVENT_FROM_CTRL_CHAR(c);
         else ev = EVENT_FROM_CHAR(c);
 
@@ -397,7 +397,8 @@ static void drawRows(string_a *buffer){
                     wchar32 c = GetCharAtPosU32((string_u32*)row, horizontalOffset + j);
                     byte currentTokenId = GetTokenAtPosU32(row, horizontalOffset + j);
 
-                    i32 byteCount = charGetByteCount(c);
+                    char utf8[4];
+                    u32 byteCount = wchar32ToMultibyte(c, utf8);
 
                     if(prevTokenId != currentTokenId){
                         prevTokenId = currentTokenId;
@@ -405,7 +406,7 @@ static void drawRows(string_a *buffer){
                         const i32 escSeqLen = strlen(escSeqInsert);
                         StringAppendEndA(buffer, escSeqInsert, escSeqLen);
                     }
-                    StringAppendEndA(buffer, (char*)&c, byteCount);
+                    StringAppendEndA(buffer, utf8, byteCount);
                 }
                 WriteToBufferA(buffer, ESC_RESET_TEXT_ATTRIBUTES);
             }
@@ -573,7 +574,6 @@ static string_a *editorPromtHeader(char *promt){
             char utf8[4];
             u32 charCount = wchar32ToMultibyte(ev.codepoint, utf8);
             StringAppendEndA(strBuffer, utf8, charCount);
-            break;
         }
     }
 

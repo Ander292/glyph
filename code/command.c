@@ -94,6 +94,10 @@ RETRY2:
             }
             string_a *feedback = editorPromtHeader("Enter path:");
             if(feedback != NULL) {
+                if(feedback->len == 0) {
+                    StringFreeHeap(feedback);
+                    break;
+                }
                 if(io_GetFileSize(feedback->data) < 0) {
                     postEditorMessage(2*messageDurationDefault, "Invalid file: %s : %s", feedback->data, io_GetInputOutputErrorString());
                     StringFreeHeap(feedback);
@@ -149,12 +153,14 @@ RETRY2:
         case COMMAND_FIND: { // Search
 SEARCH_REPEAT:
             string_a *result = editorPromtHeader("Find:");
-            if(result->len == 0) {
-                StringFreeHeap((string*)result);
-                result = NULL;
-            }
-
+            
             if(result){
+                if(result->len == 0) {
+                    StringFreeHeap((string*)result);
+                    result = NULL;
+                    break;
+                }
+
                 string_u32 *result32 = BufferCreateFromStringU32(result->data, result->len);
                 NullTerminateStringU32(result32);
 
@@ -190,7 +196,7 @@ SEARCH_REPEAT:
                             input_event ev;
                             do{
                                 ev = GetNextInputEvent();
-                            }while(ev.type != EV_NONE);
+                            }while(ev.type == EV_NONE);
 
                             if(IsCommand(ev)){
                                 bool32 enable = false;
