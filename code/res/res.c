@@ -3,6 +3,7 @@
 #include "escape.h"
 #include "syntax_types.h"
 
+#include "main.h"
 #include "string/buffer.h"
 
 const char *const token_escape[] = {
@@ -105,15 +106,60 @@ const syntax syntax_c = {
 
 const syntax *selectedSyntax = &syntax_c;
 
+static const byte UTF8_BOM[3] =  {0xEF,0xBB,0xBF};
+static const byte UTF32LE_BOM[4] = {0xFE, 0xFF, 0x00, 0x00}; 
+static const byte UTF32BE_BOM[4] = {0x00, 0x00, 0xFE, 0xFF};
+static const byte UTF16LE_BOM[2] = {0xFF, 0xFE};
+static const byte UTF16BE_BOM[2] = {0xFE, 0xFF};
 
-const char *const Formats[] = {
+const byte * const file_formats[FILE_FORMAT_COUNT] = {UTF8_BOM, UTF32LE_BOM, UTF32BE_BOM , UTF16LE_BOM,
+    UTF16BE_BOM};
+const u32 file_format_lens[FILE_FORMAT_COUNT] = {sizeof(UTF8_BOM), sizeof(UTF32LE_BOM), sizeof(UTF32BE_BOM) , sizeof(UTF16LE_BOM),
+    sizeof(UTF16BE_BOM)};
+
+const char *const file_format_string[FILE_FORMAT_COUNT] = {
     "UTF8",
-    "UTF16",
-    "BIN",
-    "UNUSED"
+    "UTF32LE",
+    "UTF32BE",
+    "UTF16LE",
+    "UTF16BE",
 };
 
-const char *const EndLine[] = {
+// 0 - CRLF, 1 - LF
+const char *const newlines[2][FILE_FORMAT_COUNT] = {
+    {
+        [FORMAT_UTF8] =     (char[]){ C('\r'), C('\n') },
+        [FORMAT_UTF32LE] =  (char[]){ C('\r'), C(0x00), C(0x00), C(0x00), C('\n'), C(0x00), C(0x00), C(0x00) },
+        [FORMAT_UTF32BE] =  (char[]){ C(0x00), C(0x00), C(0x00), C('\r'), C(0x00), C(0x00), C(0x00), C('\n') },
+        [FORMAT_UTF16LE] =  (char[]){ C('\r'), C(0x00), C('\n'), C(0x00) },
+        [FORMAT_UTF16BE] =  (char[]){ C(0x00), C('\r'), C(0x00), C('\n') }
+    },
+    {
+        [FORMAT_UTF8] =     (char[]){ C('\n') },
+        [FORMAT_UTF32LE] =  (char[]){ C('\n'), C(0x00), C(0x00), C(0x00) },
+        [FORMAT_UTF32BE] =  (char[]){ C(0x00), C(0x00), C(0x00), C('\n') },
+        [FORMAT_UTF16LE] =  (char[]){ C('\n'), C(0x00) },
+        [FORMAT_UTF16BE] =  (char[]){ C(0x00), C('\n') }
+    }
+};
+const u32 newline_lens[2][FILE_FORMAT_COUNT] = {
+    {
+        [FORMAT_UTF8] =     2,
+        [FORMAT_UTF32LE] =  8,
+        [FORMAT_UTF32BE] =  8,
+        [FORMAT_UTF16LE] =  4,
+        [FORMAT_UTF16BE] =  4
+    },
+    {
+        [FORMAT_UTF8] =     1,
+        [FORMAT_UTF32LE] =  4,
+        [FORMAT_UTF32BE] =  4,
+        [FORMAT_UTF16LE] =  2,
+        [FORMAT_UTF16BE] =  2
+    }
+};
+
+const char *const end_line_name[] = {
     "CRLF", // \r\n
     "LF"    // \n only
 };
@@ -180,56 +226,6 @@ const char defaultConfig[] =
 ;
 const u64 defaultConfigLength = sizeof(defaultConfig) - 1;
 
-#if 0
-const command_type default_keybind[KEYBIND_COUNT] = {
-    [KEY_CTRL_Q] = COMMAND_QUIT,
-    [KEY_CTRL_E] = COMMAND_OPEN_HELP,
-    [KEY_CTRL_S] = COMMAND_SAVE,
-    [KEY_CTRL_O] = COMMAND_LOAD,
-    [KEY_CTRL_N] = COMMAND_SHOWNUMBER_TOGGLE,
-    [KEY_CTRL_T] = COMMAND_SHOWHEADER_TOGGLE,
-    [KEY_CTRL_P] = COMMAND_SYNTAX,
-    [KEY_CTRL_G] = COMMAND_GOTO_LINE,
-    [KEY_CTRL_F] = COMMAND_FIND,
-    [KEY_CTRL_U] = COMMAND_SWITCH_CHARSET,
-    [KEY_CTRL_R] = COMMAND_TOGGLE_READONLY,
-
-    [KEY_CTRL_W] = COMMAND_REMOVE_WORD_LEFT,
-    [KEY_CTRL_H] = COMMAND_REMOVE_WORD_LEFT,
-
-    [KEY_BACKSPACE] = COMMAND_BACKSPACE,
-    
-    //[KEY_NEWLINE] = COMMAND_NEWLINE,
-    [KEY_CARRIAGE] = COMMAND_NEWLINE,
-    [KEY_TAB] = COMMAND_TAB,
-
-    [KEY_UP_ARROW] = COMMAND_UP,
-    [KEY_LEFT_ARROW] = COMMAND_LEFT,
-    [KEY_RIGHT_ARROW] = COMMAND_RIGHT,
-    [KEY_DOWN_ARROW] = COMMAND_DOWN,
-    [KEY_PAGEUP] = COMMAND_PAGEUP,
-    [KEY_PAGEDOWN] = COMMAND_PAGEDOWN,
-    [KEY_INSERT] = COMMAND_INSERT,
-    [KEY_HOME] = COMMAND_HOME,
-    [KEY_END] = COMMAND_END,
-
-    [KEY_DELETE] = COMMAND_DELETE,
-    [KEY_CTRL_DELETE] = COMMAND_REMOVE_WORD_RIGHT,
-    //[KEY_ALT_DELETE] = COMMAND_ALT_DELETE,
-    
-    [KEY_CTRL_UP_ARROW] = COMMAND_OFFSET_UP,
-    [KEY_CTRL_DOWN_ARROW] = COMMAND_OFFSET_DOWN,
-    [KEY_CTRL_RIGHT_ARROW] = COMMAND_SKIP_WORD_RIGHT,
-    [KEY_CTRL_LEFT_ARROW] = COMMAND_SKIP_WORD_LEFT,
-    [KEY_ALT_UP_ARROW] = COMMAND_MOVE_ROW_UP,
-    [KEY_ALT_DOWN_ARROW] = COMMAND_MOVE_ROW_DOWN,
-    [KEY_ALT_RIGHT_ARROW] = COMMAND_NEXT_BUFFER,
-    [KEY_ALT_LEFT_ARROW] = COMMAND_PREV_BUFFER
-};
-
-command_type keybind[KEYBIND_COUNT];
-command_type loaded_keybind[KEYBIND_COUNT];
-#else
 const command_type default_keybind[TABLE_COUNT][TABLE_KEY_COUNT] = {
     [UNMOD_TABLE_INDEX] = {
         [SKEY_NONE] = COMMAND_UNBOUND, // Always unbound
@@ -295,4 +291,3 @@ const command_type default_keybind[TABLE_COUNT][TABLE_KEY_COUNT] = {
 };
 command_type keybind[TABLE_COUNT][TABLE_KEY_COUNT];
 command_type loaded_keybind[TABLE_COUNT][TABLE_KEY_COUNT];
-#endif

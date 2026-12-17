@@ -170,6 +170,8 @@ static int editorSave(char *path, string_list *src){
         PrintA(ESC_HIDE_CURSOR);
     }
 
+    const u32 formatNumber = GET_LOCAL_FORMAT_NUMBER();
+    char tempWriteBuffer[32];
     for(i32 i = 0; i < ROWS_TO_SAVE->size; i++){
         if(rowsPerPercent > 1 && i % rowsPerPercent == 0){
             PrintA(ESC_BACKGROUND_COLOR_GREEN_BRIGHT);
@@ -181,21 +183,41 @@ static int editorSave(char *path, string_list *src){
         // SizeCount += row->byteLen;
         // stringAppendEnd(&Final, row->data, row->byteLen);
 
+        
         for(u32 j = 0; j < row->len; j++){
             wchar32 c = GetCharAtPosU32(row, j);
-            u32 byteLen = charGetByteCount(c);
+            u32 byteLen = 0;
+            
+            switch(formatNumber){
+                case FORMAT_UTF8:
+                    byteLen = wchar32ToMultibyte(c, tempWriteBuffer);
+                    break;
+                case FORMAT_UTF32LE: 
+                    Die("Unimplemented yet");
+                    break;
+                case FORMAT_UTF32BE: 
+                    Die("Unimplemented yet");
+                    break;
+                case FORMAT_UTF16LE: 
+                    Die("Unimplemented yet");
+                    break;
+                case FORMAT_UTF16BE: 
+                    Die("Unimplemented yet");
+                    break;
+            }
 
-            StringAppendEndA(&GlobalWriteBuffer, (char *)&c, byteLen);
+            StringAppendEndA(&GlobalWriteBuffer, tempWriteBuffer, byteLen);
             SizeCount += byteLen;
         }
+        
 
         if(i < ROWS_TO_SAVE->size - 1){
             if(TEST_FLAG_LOCAL(FLAG_NEWLINE_ENTER)){
-                StringAppendEndA(&GlobalWriteBuffer, "\n", 1);
-                SizeCount += 1;
+                StringAppendEndA(&GlobalWriteBuffer, newlines[1][formatNumber], newline_lens[1][formatNumber]);
+                SizeCount += newline_lens[1][formatNumber];
             }else{
-                StringAppendEndA(&GlobalWriteBuffer, "\r\n", 2);
-                SizeCount += 2;
+                StringAppendEndA(&GlobalWriteBuffer, newlines[0][formatNumber], newline_lens[0][formatNumber]);
+                SizeCount += newline_lens[0][formatNumber];
             }
         }
     }
@@ -310,18 +332,40 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
     FreeList(&destState->List);
     destState->List = CreateListWithRows(1, LIST_TYPE_UTF32);
 
+    char *readPtr = tempBuffer;
     if(!TEST_FLAG_LOCAL(FLAG_FORCE)){
         /* TODO: Check for file types */
+        
+        bool32 broke = false;
+        for(u32 i = 0; i < sizeof(FORMAT_COUNT); i++){
+            for(u32 j = 0; j < file_format_lens[i]; j++){
+                if(file_formats[i][j] != tempBuffer[j]) {
+                    broke = true;
+                    break;
+                }
+            }
+            if(!broke){
+                SET_LOCAL_FORMAT_NUMBER(i);
+                SET_FLAG_LOCAL(FLAG_HAS_BOM);
+                readPtr += file_format_lens[i];
+                Feedback -= file_format_lens[i];
+                break;
+            }
+        }
+
+        if(!TEST_FLAG_LOCAL(FLAG_HAS_BOM)){
+            SET_LOCAL_FORMAT_NUMBER(FORMAT_UTF8);
+        }
     }
 
     switch(GET_LOCAL_FORMAT_NUMBER()){
         case FORMAT_UTF8:{
             for(int64 i = 0; i < Feedback; i++){
-                if(tempBuffer[i] == '\n') {
+                if(readPtr[i] == '\n') {
                     SET_FLAG_LOCAL(FLAG_NEWLINE_ENTER);
                     break;
                 }
-                else if(tempBuffer[i] == '\r'){
+                else if(readPtr[i] == '\r'){
                     CLEAR_FLAG_LOCAL(FLAG_NEWLINE_ENTER);
                     break;
                 }
@@ -329,12 +373,16 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
             if(TEST_FLAG_LOCAL(FLAG_NEWLINE_ENTER)){
                 assingKey(EVENT_FROM_SKEY(SKEY_ENTER), COMMAND_NEWLINE);
             }
-            stringIntoInput(tempBuffer, Feedback);
+            stringIntoInput(readPtr, Feedback);
             
             assingKey(EVENT_FROM_SKEY(SKEY_ENTER), COMMAND_NEUTRAL);
             break;
         }
-        case FORMAT_UTF16:
+        case FORMAT_UTF16BE: // TODO: Swap byte orders
+        case FORMAT_UTF16LE:
+            break;
+        case FORMAT_UTF32BE: // TODO: Swap byte orders
+        case FORMAT_UTF32LE:
             break;
         case FORMAT_BIN:{
             //byteIntoInput(tempBuffer, Feedback);
@@ -433,7 +481,7 @@ static void formatHeader(string_a *buffer){
     for(i32 i = 0; i < offsetLeft; i++) WriteToBufferA(buffer, " ");
     
     i32 feedback = snprintf(dest, width*2, "|| F(%u): %s | LC: %4d | L: %4d | C: %4d | Mode: %s %s ||    |: %s :|",
-        GET_EDITOR_ID(), fileNameStr, EC.List.size, EC.Cursor.Y + 1, EC.Cursor.X, GET_FORMAT_STRING(GET_LOCAL_FORMAT_NUMBER()), EndLine[TEST_FLAG_LOCAL(FLAG_NEWLINE_ENTER) != 0], (*E.Message.Data == 0 ? "---" : E.Message.Data));
+        GET_EDITOR_ID(), fileNameStr, EC.List.size, EC.Cursor.Y + 1, EC.Cursor.X, GET_FORMAT_STRING(GET_LOCAL_FORMAT_NUMBER()), end_line_name[TEST_FLAG_LOCAL(FLAG_NEWLINE_ENTER) != 0], (*E.Message.Data == 0 ? "---" : E.Message.Data));
     
     if(feedback > width && *E.Message.Data != 0){
         feedback = snprintf(dest, 2*width, "|: %s :|", (*E.Message.Data == 0 ? "---" : E.Message.Data));

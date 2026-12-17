@@ -4,7 +4,7 @@
 #include "types.h"
 // #include "res/command_types.h"
 #include "system/io.h"
-#include "char.h"
+#include "string/char.h"
 
 /* input.c */
 

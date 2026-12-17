@@ -3,7 +3,7 @@
 
 #include "types.h"
 #include "res/escape.h"
-#include "input/char.h"
+#include "char.h"
 #include <limits.h>
 #include <uchar.h>
 

@@ -124,7 +124,7 @@ typedef struct global_editor_state{
 /**
  * FLAGS structure (bit by bit):
  *    file    editor 
- *  xxxheern IxFfxTOD
+ *  xxxeeebn IxFfxTOD
  *     ┃┃┃┃┃ ┃ ┃┃ ┃┃┃  
  *     ┃┃┃┃┃ ┃ ┃┃ ┃┃┃  
  *     ┃┃┃┃┃ ┃ ┃┃ ┃┃┃ 
@@ -137,22 +137,32 @@ typedef struct global_editor_state{
  *     ┃┃┃┃┃ ┃ ┗━━━━━━━━> FORCE flag (will not check file type on reload)
  *     ┃┃┃┃┃ ┗━━━━━━━━━━> INITIALIZED flag (set if the buffer is used)
  *     ┃┃┃┃┗━━━━━━━━━━━━━━━━━━> NEWLINE_ENTER flag (\n is interpreted as enter. Used when reading LF files)
- *     ┃┃┃┗━━━━━━━━━━━━━━━━━━━> UNUSED
- *     ┃┗┻━━━━━━━━━━━━━━━━━━━━> FILE_FORMAT
- *     ┗━━━━━━━━━━━━━━━━━━━━━━> UNUSED
+ *     ┃┃┃┗━━━━━━━━━━━━━━━━━━━> HAS_BOM
+ *     ┗┻┻━━━━━━━━━━━━━━━━━━━━> FILE_FORMAT
+ *     
  */
 
 /* File format flags */
 #define FORMAT_SHIFT    (10)
-#define FORMAT_MASK     (0x3)
-#define FORMAT_UTF8     (0)
-#define FORMAT_UTF16    (1)
-#define FORMAT_BIN      (2)
-#define FORMAT_UNUSED   (3)
+#define FORMAT_MASK     (0x7)
+// #define FORMAT_UTF8     (0)
+// #define FORMAT_UTF16    (1)
+// #define FORMAT_BIN      (2)
+// #define FORMAT_UNUSED   (3)
+typedef enum fileFormat{
+    FORMAT_UTF8,
+    FORMAT_UTF32LE,
+    FORMAT_UTF32BE,
+    FORMAT_UTF16LE,
+    FORMAT_UTF16BE,
+    FORMAT_COUNT, // Count of usable formats
+    FORMAT_BIN,
+    FORMAT_UNUSED,
+} fileFormat;
 
 #define GET_LOCAL_FORMAT_NUMBER()   (((CURRENT_LOCAL_FLAGS) >> FORMAT_SHIFT) & FORMAT_MASK)
 #define SET_LOCAL_FORMAT_NUMBER(f)  ((CURRENT_LOCAL_FLAGS) = (((CURRENT_LOCAL_FLAGS) & ~(FORMAT_MASK << FORMAT_SHIFT)) | (((f) & FORMAT_MASK) << FORMAT_SHIFT)))
-#define GET_FORMAT_STRING(f)        (Formats[f])
+#define GET_FORMAT_STRING(f)        (file_format_string[f])
 
 #define FLAG_DIRTY          (1 << 0)
 #define FLAG_READONLY       (1 << 1)
@@ -164,6 +174,7 @@ typedef struct global_editor_state{
 
 #define FLAG_INITIALIZED    (1 << 7)
 #define FLAG_NEWLINE_ENTER  (1 << 8)
+#define FLAG_HAS_BOM        (1 << 9)
 
 #ifdef UNIX
 #define DEFAULT_LOCAL_FLAGS (FLAG_NEWLINE_ENTER | FLAG_INITIALIZED)

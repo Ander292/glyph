@@ -1,6 +1,8 @@
 #ifndef CHAR_H
 #define CHAR_H
-
+/**
+ * TODO: Implement UTF32 endianess swap. Implement UTF16 conversion and endianess swap
+*/
 #include "types.h"
 
 static inline i32 charGetByteCount(u8 c){
@@ -13,13 +15,15 @@ static inline i32 charGetByteCount(u8 c){
     return 0;
 }
 
+/*** UTF8 conversion ***/
+// utf8 to utf32
 static inline wchar32 multibyteToWchar32(const char utf8[4], u8 len){
     wchar32 cp = utf8[0];
 
     if(len == 2)      cp = ((u32)(utf8[0] & 0x1F) << 6)  | (utf8[1] & 0x3F);
     else if(len == 3) cp = ((u32)(utf8[0] & 0x0F) << 12) | ((u32)(utf8[1] & 0x3F) << 6) | (utf8[2] & 0x3F);
     else if(len == 4) cp = ((u32)(utf8[0] & 0x07) << 18) | ((u32)(utf8[1] & 0x3F) << 12) |
-                            ((u32)(utf8[2] & 0x3F) << 6)   | (utf8[3] & 0x3F);
+                            ((u32)(utf8[2] & 0x3F) << 6) | (utf8[3] & 0x3F);
 
     return cp;
 }
@@ -55,5 +59,7 @@ static inline u32 wchar32ToMultibyte(wchar32 cp, char out[4]){
 }
 
 #define multibyteToWchar32L(utf8) multibyteToWchar32(utf8, charGetByteCount(*utf8))
+
+/*** utf16 ***/
 
 #endif /* CHAR_H */

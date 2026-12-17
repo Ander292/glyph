@@ -11,7 +11,7 @@ static int oldEditorIndex = 0;
 // 0 - y
 // 1 - n
 // 2 - s
-static int staticQuery(){
+static inline int staticQuery(){
     while(true){
         editorRefreshScreen();
         input_event ev = GetNextInputEvent();
