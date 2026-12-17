@@ -69,7 +69,9 @@ RETRY:
                 EC.List = CreateListWithRows(1, LIST_TYPE_UTF32);
                 SET_FLAG_LOCAL(FLAG_READONLY);
 
-                stringIntoInput(helpFull, helpFullLength - 1);
+                string_u32 *helpString = BufferCreateFromStringU32(helpFull, helpFullLength - 1);
+                stringIntoInput(helpString);
+                StringFreeHeap(helpString);
             }
 
         }break;

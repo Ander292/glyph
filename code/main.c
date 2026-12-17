@@ -238,8 +238,8 @@ static int editorSave(char *path, string_list *src){
 #undef ROWS_TO_SAVE
 }
 
-static void stringIntoInput(const char *str, int64 len){
-    string_u32 *inputString = BufferCreateFromStringU32(str, len);
+static void stringIntoInput(string_u32 *inputString){
+    //string_u32 *inputString = BufferCreateFromStringU32(str, len);
 
     PrintA(ESC_HIDE_CURSOR);
 
@@ -247,7 +247,7 @@ static void stringIntoInput(const char *str, int64 len){
     CLEAR_FLAG_LOCAL(FLAG_RDONLY);
 
     u32 totalPercents = (GlobalConsoleInfo.Cols / 4);
-    u32 lenPerPercent = len / MAX_VAL(totalPercents, 1);
+    u32 lenPerPercent = inputString->len / MAX_VAL(totalPercents, 1);
     //u32 percent = 0;
 
     list_node *currentNode = EC.List.head;
@@ -358,38 +358,45 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
         }
     }
 
+    for(int64 i = 0; i < Feedback; i++){
+        if(readPtr[i] == '\n') {
+            SET_FLAG_LOCAL(FLAG_NEWLINE_ENTER);
+            break;
+        }
+        else if(readPtr[i] == '\r'){
+            CLEAR_FLAG_LOCAL(FLAG_NEWLINE_ENTER);
+            break;
+        }
+    }
+    if(TEST_FLAG_LOCAL(FLAG_NEWLINE_ENTER)){
+        assingKey(EVENT_FROM_SKEY(SKEY_ENTER), COMMAND_NEWLINE);
+    }
+
+    string_u32 *inputString;
     switch(GET_LOCAL_FORMAT_NUMBER()){
         case FORMAT_UTF8:{
-            for(int64 i = 0; i < Feedback; i++){
-                if(readPtr[i] == '\n') {
-                    SET_FLAG_LOCAL(FLAG_NEWLINE_ENTER);
-                    break;
-                }
-                else if(readPtr[i] == '\r'){
-                    CLEAR_FLAG_LOCAL(FLAG_NEWLINE_ENTER);
-                    break;
-                }
-            }
-            if(TEST_FLAG_LOCAL(FLAG_NEWLINE_ENTER)){
-                assingKey(EVENT_FROM_SKEY(SKEY_ENTER), COMMAND_NEWLINE);
-            }
-            stringIntoInput(readPtr, Feedback);
-            
-            assingKey(EVENT_FROM_SKEY(SKEY_ENTER), COMMAND_NEUTRAL);
+            inputString = BufferCreateFromStringU32(readPtr, Feedback);
             break;
         }
         case FORMAT_UTF16BE: // TODO: Swap byte orders
-        case FORMAT_UTF16LE:
+        case FORMAT_UTF16LE: 
+            // string_u32 from utf16
             break;
         case FORMAT_UTF32BE: // TODO: Swap byte orders
         case FORMAT_UTF32LE:
+            // string_u32 from utf32 (memcpy(str->data, readPtr, Feedback))
             break;
         case FORMAT_BIN:{
-            //byteIntoInput(tempBuffer, Feedback);
+            // TODO: Maybe this too one day (will require a separate memory representation)
             break;
         }
     }
 
+    stringIntoInput(inputString);
+    assingKey(EVENT_FROM_SKEY(SKEY_ENTER), COMMAND_NEUTRAL);
+    
+
+    StringFreeHeap(inputString);
     free(tempBuffer);
     EC.Cursor.X = 0;
     EC.Cursor.Y = 0;
@@ -651,7 +658,12 @@ static void loadAndParseConfigFile(){
 }
 
 int main(int argc, char *argv[]){
+    wchar32 res = wchar32Flip(0x0A000000);
+    printf("%x | %x", U'\n', res);
+    exit(0);
+
     term_PrepareConsole();
+
     GlobalWriteBuffer = StringCreateA(4096);
     CLEAR_FLAG_GLOBAL(0xffffffff);
     SET_FLAG_GLOBAL(DEFAULT_GLOBAL_FLAGS);

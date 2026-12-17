@@ -4,6 +4,7 @@
  * TODO: Implement UTF32 endianess swap. Implement UTF16 conversion and endianess swap
 */
 #include "types.h"
+#include <uchar.h>
 
 static inline i32 charGetByteCount(u8 c){
     if(c == 0) return 0;
@@ -58,8 +59,42 @@ static inline u32 wchar32ToMultibyte(wchar32 cp, char out[4]){
     return 0;
 }
 
+static inline wchar32 wchar32Flip(wchar32 cp){
+    const u32 first = ((cp & 0xff) << 24),
+        second = (((cp & 0xff00) << 6)), 
+        third = ((cp & 0xff0000) >> 6),
+        fourth = ((cp & 0xff000000) >> 24);
+    const wchar32 result =  first | second | third | fourth;
+    return result;
+}
+
 #define multibyteToWchar32L(utf8) multibyteToWchar32(utf8, charGetByteCount(*utf8))
 
 /*** utf16 ***/
+
+// WARNING: Uses static variables
+static inline wchar32 wchar16ToWchar32(wchar16 cp){
+    static mbstate_t mbstate = {0};
+    char utf8[4] = {0};
+    size_t bytes = c16rtomb(utf8, cp, &mbstate);
+    
+    if(bytes == (size_t) - 1){
+        return (wchar32)(0xFFFFFFFF);
+    }
+    
+    if(bytes == 0) return (wchar32)0;
+
+    return multibyteToWchar32(utf8, bytes);
+}
+
+// TODO: transform wchar32 to wchar16
+static inline wchar16 wchar32ToWchar16(wchar32 cp, bool32 *wasSurrogate){
+
+}
+
+static inline wchar16 wchar16Flip(wchar16 cp){
+    wchar16 result = ((cp & 0xff) << 8) | ((cp & 0xff00) >> 8);
+    return result;
+}
 
 #endif /* CHAR_H */
