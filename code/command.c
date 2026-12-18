@@ -248,8 +248,12 @@ SEARCH_REPEAT:
                 postEditorMessage(messageDurationDefault, "Canceled");
             }
         }break;
-        case COMMAND_SWITCH_CHARSET: break;
+        case COMMAND_SWITCH_CHARSET: {
+            SET_LOCAL_FORMAT_NUMBER((GET_LOCAL_FORMAT_NUMBER() + 1) % FORMAT_COUNT);
+        } break;
+        case COMMAND_TOGGLE_BOM: TOGGLE_FLAG_LOCAL(FLAG_HAS_BOM); break;
         case COMMAND_TOGGLE_READONLY: TOGGLE_FLAG_LOCAL(FLAG_READONLY); break;
+        case COMMAND_RELOAD_FILE: break;
         case COMMAND_BACKSPACE: {
             if(TEST_FLAG_LOCAL(FLAG_READONLY)) break;
 

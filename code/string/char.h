@@ -88,8 +88,18 @@ static inline wchar32 wchar16ToWchar32(wchar16 cp){
 }
 
 // TODO: transform wchar32 to wchar16
-static inline wchar16 wchar32ToWchar16(wchar32 cp, bool32 *wasSurrogate){
-
+static inline wchar16 wchar32ToWchar16(wchar32 cp, wchar16 *high){
+    wchar16 result;
+    if(cp < 0x10000){
+        *high = 0;
+        result = (wchar16)cp;
+    }else{
+        u32 t = cp - 0x10000;
+        *high = (((t<<12)>>22) + 0xD800);
+        result = (((t<<22)>>22) + 0xDC00);
+    }
+    
+    return result;
 }
 
 static inline wchar16 wchar16Flip(wchar16 cp){

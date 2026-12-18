@@ -106,15 +106,15 @@ const syntax syntax_c = {
 
 const syntax *selectedSyntax = &syntax_c;
 
-static const byte UTF8_BOM[3] =  {0xEF,0xBB,0xBF};
-static const byte UTF32LE_BOM[4] = {0xFE, 0xFF, 0x00, 0x00}; 
-static const byte UTF32BE_BOM[4] = {0x00, 0x00, 0xFE, 0xFF};
-static const byte UTF16LE_BOM[2] = {0xFF, 0xFE};
-static const byte UTF16BE_BOM[2] = {0xFE, 0xFF};
+static const byte UTF8_BOM[3] =     {0xEF,0xBB,0xBF};
+static const byte UTF32LE_BOM[4] =  {0xFE, 0xFF, 0x00, 0x00}; 
+static const byte UTF32BE_BOM[4] =  {0x00, 0x00, 0xFE, 0xFF};
+static const byte UTF16LE_BOM[2] =  {0xFF, 0xFE};
+static const byte UTF16BE_BOM[2] =  {0xFE, 0xFF};
 
-const byte * const file_formats[FILE_FORMAT_COUNT] = {UTF8_BOM, UTF32LE_BOM, UTF32BE_BOM , UTF16LE_BOM,
+const byte * const file_boms[FILE_FORMAT_COUNT] = {UTF8_BOM, UTF32LE_BOM, UTF32BE_BOM , UTF16LE_BOM,
     UTF16BE_BOM};
-const u32 file_format_lens[FILE_FORMAT_COUNT] = {sizeof(UTF8_BOM), sizeof(UTF32LE_BOM), sizeof(UTF32BE_BOM) , sizeof(UTF16LE_BOM),
+const u32 file_bom_lens[FILE_FORMAT_COUNT] = {sizeof(UTF8_BOM), sizeof(UTF32LE_BOM), sizeof(UTF32BE_BOM) , sizeof(UTF16LE_BOM),
     sizeof(UTF16BE_BOM)};
 
 const char *const file_format_string[FILE_FORMAT_COUNT] = {
@@ -164,6 +164,11 @@ const char *const end_line_name[] = {
     "LF"    // \n only
 };
 
+const char *const bom_existance_string[] = {
+    "NB",    // NO BOM
+    "B"      // HAS BOM
+};
+
 const char helpFull[] =
     "Ctrl key combinations: \r\r"
 
@@ -198,7 +203,7 @@ const char defaultConfig[] =
     "+--G : COMMAND_GOTO_LINE\n"
     "+--F : COMMAND_FIND\n"
     "+--U : COMMAND_SWITCH_CHARSET\n"
-    "+--R : COMMAND_TOGGLE_READONLY\n"
+    "+--R : COMMAND_TOGGLE_BOM\n"
     "+--W : COMMAND_REMOVE_WORD_LEFT\n"
     "+--H : COMMAND_REMOVE_WORD_LEFT\n"
     "---SKEY_BACKSPACE : COMMAND_BACKSPACE\n"
@@ -276,9 +281,10 @@ const command_type default_keybind[TABLE_COUNT][TABLE_KEY_COUNT] = {
         [COMMAND_KEY('G')] = COMMAND_GOTO_LINE,
         [COMMAND_KEY('F')] = COMMAND_FIND,
         [COMMAND_KEY('U')] = COMMAND_SWITCH_CHARSET,
-        [COMMAND_KEY('R')] = COMMAND_TOGGLE_READONLY,
+        [COMMAND_KEY('R')] = COMMAND_RELOAD_FILE,
         [COMMAND_KEY('W')] = COMMAND_REMOVE_WORD_LEFT,
         [COMMAND_KEY('H')] = COMMAND_REMOVE_WORD_LEFT,
+        [COMMAND_KEY('B')] = COMMAND_TOGGLE_BOM,
     },
     [ALT_TABLE_INDEX] = {
         [SKEY_UP] = COMMAND_MOVE_ROW_UP,

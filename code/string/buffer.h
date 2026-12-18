@@ -182,4 +182,15 @@ i32 CountToChar32(string_u32 *str, u32 startPos, wchar32 targetChar);
 char32_t *StrstrU32(const char32_t *haystack, const char32_t *needle);
 char32_t *StrstrExU32(const char32_t *haystack, const char32_t *needle, u32 limit);
 size_t StrlenU32(const char32_t *s);
+
+/* UTF16 */
+
+void StringAppendEndU32WithU16(string_u32 *str, const wchar16 *c, u32 charCount);
+string_u32 *BufferU32CreateFromWchar16(const wchar16 *c, u32 charCount);
+
+/* UTF32 */
+
+void StringAppendEndU32WithU32(string_u32 *str, const wchar32 *c, u32 charCount);
+string_u32 *BufferU32CreateFromWchar32(const wchar32 *c, u32 charCount);
+
 #endif /* STRING_BUFFER_H */

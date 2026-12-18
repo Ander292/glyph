@@ -107,22 +107,6 @@ string_u32 *BufferCreateFromStringU32(const char *c, u32 size){
     return result;
 }
 
-#if 0
-void StringFreeU32(string_u32 *str){
-    free(str->data);
-    free(str->tokenId);
-    str->data = NULL;
-    str->tokenId = NULL;
-    str->maxSize = 0;
-    str->len = 0;
-}
-void StringFreeHeapU32(string_u32 *str){
-    free(str->data);
-    free(str->tokenId);
-    free(str);
-}
-#endif
-
 bool32 InsertCharAtPosU32(string_u32 *str, wchar32 c, u32 index, u32 insertionMode){
     u32 wcharlen = sizeof(*str->data);
     if(index == str->len){
@@ -430,4 +414,45 @@ foundneedle:
     return (char32_t*)haystack;
 ret0:
     return NULL;
+}
+
+void StringAppendEndU32WithU16(string_u32 *str, const wchar16 *c, u32 charCount){
+    while(str->len + charCount >= str->maxSize) doubleSizeU32(str);
+
+    char *tokenStart = (char*)(str->tokenId + str->len);
+    memset(tokenStart, 0, charCount);
+    
+    for(u32 i = 0; i < charCount; i++){
+        wchar32 wideChar = wchar16ToWchar32(c[i]);
+        if(wideChar == 0) wideChar = wchar16ToWchar32(c[++i]);       
+
+        str->data[str->len++] = wideChar;
+    }
+}
+
+string_u32 *BufferU32CreateFromWchar16(const wchar16 *c, u32 charCount){
+    string_u32 *result = StringCreateHeapU32(powerOfTwoRoundUp(charCount));
+    StringAppendEndU32WithU16(result, c, charCount);
+
+    return result;
+}
+
+string_u32 *BufferU32CreateFromWchar32(const wchar32 *c, u32 charCount){
+    string_u32 *result = StringCreateHeapU32(powerOfTwoRoundUp(charCount));
+    StringAppendEndU32WithU32(result, c, charCount);
+
+    return result;
+}
+
+void StringAppendEndU32WithU32(string_u32 *str, const wchar32 *c, u32 charCount){
+    while(str->len + charCount >= str->maxSize) doubleSizeU32(str);
+
+    char *tokenStart = (char*)(str->tokenId + str->len);
+    memset(tokenStart, 0, charCount);
+    
+    for(u32 i = 0; i < charCount; i++){
+        wchar32 wideChar = c[i];      
+
+        str->data[str->len++] = wideChar;
+    }
 }
