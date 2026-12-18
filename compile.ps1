@@ -77,6 +77,10 @@ $ResourceObj = Join-Path $RootDir "build/icon.obj"
 # echo $Sources
 # echo $IncludeDirs $IncludeDirs
 
+if($mode -eq "buildTools" -OR $mode -eq "full"){
+    gcc $EnumToStrSrc $IncludeDirs $Flags $FlagsProd -o $EnumToStrBin
+}
+
 if($mode -eq "build" -OR $mode -eq "buildP" -OR $mode -eq "full"){
     Remove-Item "$TempSrc" -Force -ErrorAction SilentlyContinue | Out-Null
 
@@ -86,14 +90,14 @@ if($mode -eq "build" -OR $mode -eq "buildP" -OR $mode -eq "full"){
     windres "$ResourceDir/icon.rc" "-I$ResourceDir" -O coff -o "$ResourceObj"
 }
 
-if($mode -eq "build" -OR $mode -eq "full"){
+if($mode -eq "build"){
     gcc $Sources "$TempSrc" "$ResourceObj" $IncludeDirs $Flags $FlagsDebug $LibFlags "-o" "$OutPath"
     #echo gcc $Sources "$TempSrc" "$ResourceObj" $IncludeDirs $Flags $FlagsDebug $LibFlags "-o" "$OutPath"
 }
-if($mode -eq "buildP"){
+if($mode -eq "buildP" -OR $mode -eq "full"){
     gcc $Sources "$TempSrc" "$ResourceObj" $IncludeDirs $Flags $FlagsProd $LibFlags "-o" "$OutPath"
 }
-if($mode -eq "run" -OR $mode -eq "full"){
+if($mode -eq "run"){
     if($endPath -eq ""){
         & $OutPath
     }else{
@@ -106,8 +110,4 @@ if($mode -eq "update"){
     }else{
         cp "$OutPath" "$endPath"
     }
-}
-
-if($mode -eq "buildTools"){
-    gcc $EnumToStrSrc $IncludeDirs $Flags $FlagsProd -o $EnumToStrBin
 }

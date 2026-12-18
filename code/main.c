@@ -288,6 +288,7 @@ static void stringIntoInput(string_u32 *inputString){
         wchar32 c = GetCharAtPosU32(inputString, i);
         //u32 byteCount = charGetByteCount(c);
 
+        // TODO: Loads after the first one dont input newlines properly
         input_event ev;
         if(c == '\n' && TEST_FLAG_LOCAL(FLAG_NEWLINE_ENTER)) ev = EVENT_FROM_SKEY(SKEY_ENTER);
         else if(c == '\n') continue;
@@ -396,18 +397,19 @@ static int editorLoadFile(u8 index){
             }
             if(!broke) SET_LOCAL_FORMAT_NUMBER(FORMAT_UTF8);
         }
+
+        for(int64 i = 0; i < Feedback; i++){
+            if(readPtr[i] == '\n') {
+                SET_FLAG_LOCAL(FLAG_NEWLINE_ENTER);
+                break;
+            }
+            else if(readPtr[i] == '\r'){
+                CLEAR_FLAG_LOCAL(FLAG_NEWLINE_ENTER);
+                break;
+            }
+        }
     }
 
-    for(int64 i = 0; i < Feedback; i++){
-        if(readPtr[i] == '\n') {
-            SET_FLAG_LOCAL(FLAG_NEWLINE_ENTER);
-            break;
-        }
-        else if(readPtr[i] == '\r'){
-            CLEAR_FLAG_LOCAL(FLAG_NEWLINE_ENTER);
-            break;
-        }
-    }
     if(TEST_FLAG_LOCAL(FLAG_NEWLINE_ENTER)){
         assingKey(EVENT_FROM_SKEY(SKEY_ENTER), COMMAND_NEWLINE);
     }

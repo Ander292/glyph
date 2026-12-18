@@ -252,9 +252,28 @@ SEARCH_REPEAT:
             SET_LOCAL_FORMAT_NUMBER((GET_LOCAL_FORMAT_NUMBER() + 1) % FORMAT_COUNT);
         } break;
         case COMMAND_TOGGLE_BOM: TOGGLE_FLAG_LOCAL(FLAG_HAS_BOM); break;
-        // TODO: Switch line end
+        case COMMAND_SWITCH_LINE_END: TOGGLE_FLAG_LOCAL(FLAG_NEWLINE_ENTER); break;
         case COMMAND_TOGGLE_READONLY: TOGGLE_FLAG_LOCAL(FLAG_READONLY); break;
-        case COMMAND_RELOAD_FILE: break;
+        case COMMAND_RELOAD_FILE: {
+            if(TEST_FLAG_LOCAL(FLAG_DIRTY)){
+                postEditorMessage(4*messageDurationDefault, "Unsaved changes (%u). Proceed? (Yes, No, Save)", GET_EDITOR_ID());
+RETRY3:
+                switch(staticQuery()){
+                    case 0: break;
+                    case 1: clearEditorMessage(); return;
+                    case 2:
+                        switch(editorSave(EC.File, &EC.List)){
+                            case 1: goto RETRY3;
+                            case 0: break;
+                            case -1: return;
+                        }
+                }
+
+            }
+            SET_FLAG_LOCAL(FLAG_FORCE);
+            editorLoadFile(GET_EDITOR_ID());
+            CLEAR_FLAG_LOCAL(FLAG_FORCE);
+        }break;
         case COMMAND_BACKSPACE: {
             if(TEST_FLAG_LOCAL(FLAG_READONLY)) break;
 

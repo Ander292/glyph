@@ -203,9 +203,11 @@ const char defaultConfig[] =
     "+--G : COMMAND_GOTO_LINE\n"
     "+--F : COMMAND_FIND\n"
     "+--U : COMMAND_SWITCH_CHARSET\n"
-    "+--R : COMMAND_TOGGLE_BOM\n"
+    "+--B : COMMAND_TOGGLE_BOM\n"
+    "+--R : COMMAND_RELOAD_FILE\n"
     "+--W : COMMAND_REMOVE_WORD_LEFT\n"
     "+--H : COMMAND_REMOVE_WORD_LEFT\n"
+    "+--L : COMMAND_SWITCH_LINE_END\n"
     "---SKEY_BACKSPACE : COMMAND_BACKSPACE\n"
     "---SKEY_ENTER : COMMAND_NEWLINE\n"
     "---SKEY_TAB : COMMAND_TAB\n"
@@ -285,6 +287,7 @@ const command_type default_keybind[TABLE_COUNT][TABLE_KEY_COUNT] = {
         [COMMAND_KEY('W')] = COMMAND_REMOVE_WORD_LEFT,
         [COMMAND_KEY('H')] = COMMAND_REMOVE_WORD_LEFT,
         [COMMAND_KEY('B')] = COMMAND_TOGGLE_BOM,
+        [COMMAND_KEY('L')] = COMMAND_SWITCH_LINE_END,
     },
     [ALT_TABLE_INDEX] = {
         [SKEY_UP] = COMMAND_MOVE_ROW_UP,
