@@ -320,7 +320,7 @@ static void stringIntoInput(string_u32 *inputString){
     if(wasRdonly) SET_FLAG_LOCAL(FLAG_RDONLY);
 }
 
-static int editorLoadFile(u8 index){ //string_list *dest, const char *path
+static int editorLoadFile(u8 index){
     editor_state *destState = E.states + index;
     char *path = destState->File;
     //string_list *dest = &destState->List;
@@ -360,7 +360,7 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
 
     char *readPtr = tempBuffer;
     if(!TEST_FLAG_LOCAL(FLAG_FORCE)){
-        /* TODO: Check for file types */
+        // TODO: 
         
         for(u32 i = 0; i < FORMAT_COUNT; i++){
             bool32 broke = false;
@@ -418,7 +418,7 @@ static int editorLoadFile(u8 index){ //string_list *dest, const char *path
             inputString = BufferCreateFromStringU32(readPtr, Feedback);
             break;
         }
-        case FORMAT_UTF16BE: // TODO: Swap byte orders
+        case FORMAT_UTF16BE:
             for(u32 i = 0; i < Feedback/2; i++){
                 ((wchar16*)readPtr)[i] = wchar16Flip(((wchar16*)readPtr)[i]);
             }

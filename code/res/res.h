@@ -19,7 +19,7 @@ extern const u64 defaultConfigLength;
 #define LINE_END_CRLF 0
 #define LINE_END_LF 1
 
-extern const byte * const file_boms[FILE_FORMAT_COUNT];
+extern const byte *const file_boms[FILE_FORMAT_COUNT];
 extern const u32 file_bom_lens[FILE_FORMAT_COUNT];
 extern const char *const file_format_string[FILE_FORMAT_COUNT];
 
