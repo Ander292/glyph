@@ -351,6 +351,39 @@ bool32 io_GetHomeDir(char *outPath, size_t size){
     return ok;
 }
 
+static int getNumberOfCharInputEvents(){
+    DWORD TotalEvents = 0;
+    
+    // Get the total number of events in the buffer
+    if(!GetNumberOfConsoleInputEvents(hStdin, &TotalEvents)) {
+        Die("Fatal error reading input events");
+    }
+    if(TotalEvents == 0){
+        return 0;
+    }
+
+    INPUT_RECORD records[TotalEvents];
+    DWORD EventsRead = 0;
+
+    if(!PeekConsoleInputA(hStdin, records, TotalEvents, &EventsRead)) {
+        return 0;
+    }
+
+    // Count only the keyboard events
+    int CharMsgCount = 0;
+    for(DWORD i = 0; i < EventsRead; ++i){
+        if(records[i].EventType == KEY_EVENT){
+            KEY_EVENT_RECORD key = records[i].Event.KeyEvent;
+            
+            if(key.bKeyDown && key.uChar.UnicodeChar != L'\0'){
+                CharMsgCount++;
+            }
+        }
+    }
+
+    return CharMsgCount;
+}
+
 i32 io_ReadInputChunk(input_chunk *out, i32 timeoutMs){
     out->size = 0;
     DWORD dwRes = WaitForSingleObject(hStdin, timeoutMs);
@@ -360,12 +393,14 @@ i32 io_ReadInputChunk(input_chunk *out, i32 timeoutMs){
         return READ_INPUT_ERROR_TIMEOUT;
     }
 
+    i32 inputEvents = getNumberOfCharInputEvents();
+    if(inputEvents == 0) return READ_INPUT_ERROR_TIMEOUT;
+
     DWORD dwFeedback;
     DWORD dwResult = ReadFile(hStdin, out->bytes, sizeof(out->bytes), &dwFeedback, NULL);
     out->size = dwFeedback;
     if(!dwResult){
-        if(out->size == 0) return READ_INPUT_ERROR_EOF;
-        else return READ_INPUT_ERROR_FAILED;
+        return (dwFeedback == 0) ? READ_INPUT_ERROR_EOF : READ_INPUT_ERROR_FAILED;
     }
 
     else return READ_INPUT_ERROR_SUCESS;

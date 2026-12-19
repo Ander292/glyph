@@ -35,7 +35,7 @@ typedef struct read_result{
 #endif
 
 typedef struct console_info{
-    int Rows, Cols;
+    i32 Rows, Cols;
     time_t CurrentTime;
 } console_info;
 

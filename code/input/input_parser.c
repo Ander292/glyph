@@ -207,7 +207,7 @@ bool32 vt_Feed(vt_parser *p, u8 b, input_event *ev){
                     p->state = S_GROUND;
                     if(b >= 0x20 && b < 0x7F){
                         return emit_char(ev, b, MOD_ALT);
-                    }
+                    }else if(b == 0x1b) return emit_key(ev, SKEY_ESCAPE, 0);
                     return emit_char(ev, INVALID_CHAR, MOD_ALT);
             }
 

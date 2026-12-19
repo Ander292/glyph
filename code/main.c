@@ -98,6 +98,9 @@ static void fixCursorPossition(){
     /* Fixing the internal cursor possition and the offsets */
     string *str = GetStringAtIndex(&EC.List, EC.Cursor.Y);
     int currentWidth = 0;
+    if(str == NULL) {
+        str = GetStringAtIndex(&EC.List, EC.Cursor.Y - 1);
+    }
     if(str != NULL) currentWidth = str->len;
     //int destWidth = MIN_VAL(GlobalConsoleInfo.Cols, currentWidth);
 
@@ -123,12 +126,7 @@ static void fixCursorPossition(){
 
     // Verticall offset clamping
     if(EC.Offset.Y < 0) EC.Offset.Y = 0;
-#if 0
-    if(EC.Offset.Y > EC.List->size - (GlobalConsoleInfo.Rows - EC.TextOffsetTop)) 
-        EC.Offset.Y = EC.List->size - (GlobalConsoleInfo.Rows - EC.TextOffsetTop);
-#else
     if(EC.Offset.Y > EC.List.size - 1) EC.Offset.Y = EC.List.size - 1;
-#endif
 
     if(EC.Cursor.Y < 0){
         EC.Cursor.Y = 0;
@@ -671,6 +669,7 @@ static string_a *editorPromtHeader(char *promt){
                         DeleteCharFromPosA(strBuffer, strBuffer->len - 1);
                     break;
                 case SKEY_ENTER:
+                    clearEditorMessage();
                     NullTerminateStringA(strBuffer);
                     return strBuffer;
             }
@@ -681,6 +680,7 @@ static string_a *editorPromtHeader(char *promt){
         }
     }
 
+    clearEditorMessage();
     return NULL; // NOTE: There was a problem here
 }
 #include "command.c"
@@ -736,7 +736,12 @@ int main(int argc, char *argv[]){
     SET_FLAG_LOCAL(FLAG_RENDER);
 
     while(TEST_FLAG_GLOBAL(GLOBAL_FLAG_RUNNING)){
-        GlobalConsoleInfo = term_GetConsoleSystemInfo();
+        console_info conInfo = term_GetConsoleSystemInfo();
+        if(conInfo.Rows != GlobalConsoleInfo.Rows || conInfo.Cols != GlobalConsoleInfo.Cols){
+            SET_FLAG_LOCAL(FLAG_RENDER);
+        }
+        GlobalConsoleInfo = conInfo;
+
         updateStatus();
 
         if(TEST_FLAG_LOCAL(FLAG_RENDER)){

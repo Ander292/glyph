@@ -11,7 +11,7 @@ bool32 IsCommand(input_event ev){
 
 input_event GetNextInputEvent(){
 READ_AGAIN:
-    if(GlobalInputChunk.size == GlobalCounter){
+    if(GlobalInputChunk.size <= GlobalCounter){
         GlobalCounter = 0;
         read_input_chunk_error_type status = io_ReadInputChunk(&GlobalInputChunk, TIMEOUT_MS);
         if(status == READ_INPUT_ERROR_TIMEOUT){
