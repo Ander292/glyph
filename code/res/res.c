@@ -176,16 +176,30 @@ const char helpFull[] =
         "\tq -> quit\r"
         "\to -> open new file\r"
         "\ts -> save current file\r"
-        "\tg -> goto line\r\r"
+        "\tg -> goto line\r"
+        "\tf -> find\r\r"
 
-        "\th -> same as ctrl+backspace, delete whole word\r\r"
-        
+        "\tw -> delete whole word left (same as ctrl+h)\r"
+        "\th -> delete whole word left (same as ctrl+w)\r"
+        "\tdel -> delete whole word right\r\r"
+
         "\tt -> show header\r"
         "\tp -> toggle syntax highlighting\r"
         "\tn -> toggle numbers\r"
         "\tu -> switch between utf16 and utf8 mode\r"
+        "\tb -> toggle byte order mark (BOM)\r"
+        "\tl -> switch line ending (CRLF/LF)\r\r"
 
-        "\tr -> read-only mode\r\r"
+        "\tr -> reload current file\r"
+        "\tup/down -> scroll one line\r"
+        "\tleft/right -> skip one word\r\r"
+
+    "Alt key combinations: \r\r"
+
+        "\tup -> move current row up\r"
+        "\tdown -> move current row down\r"
+        "\tleft -> previous buffer\r"
+        "\tright -> next buffer\r\r"
 ;
 const u64 helpFullLength = sizeof(helpFull) - 1;
 

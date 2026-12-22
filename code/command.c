@@ -2,6 +2,8 @@
 #define COMMAND_C
 
 #include "res/command_types.h"
+#include "res/res.h"
+
 #include "types.h"
 #include "main.h"
 #include "system/io.h"
@@ -204,6 +206,7 @@ SEARCH_REPEAT:
                                 bool32 enable = false;
                                 switch(ev.key & 0xdf){
                                     case SKEY_ENTER:
+                                        SyntaxForceU32(p->str, xOffset, TOKEN_NEUTRAL, result32->len);
                                         resultPtr = StrstrU32(resultPtr + result32->len, result32->data);
 
                                         if(TEST_FLAG_GLOBAL(GLOBAL_FLAG_SYNTAX)){

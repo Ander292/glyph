@@ -10,9 +10,9 @@
 #include <stdarg.h>
 #include <assert.h>
 
-static global_editor_state E = {0};
+global_editor_state E = {0};
 static string_a GlobalWriteBuffer = {0};
-static console_info GlobalConsoleInfo = {0};
+console_info GlobalConsoleInfo = {0};
 
 char configPath[512] = {0};
 

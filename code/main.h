@@ -50,6 +50,9 @@ typedef struct global_editor_state{
     i32 TextOffsetTop, TextOffsetLeft;
 } global_editor_state;
 
+extern global_editor_state E;
+extern console_info GlobalConsoleInfo;
+
 #define GLOBAL_STRUCT_NAME E
 
 #define messageDurationDefault 5

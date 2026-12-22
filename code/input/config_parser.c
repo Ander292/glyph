@@ -60,7 +60,6 @@ void parseConfigFile(const char *config){
                     ((firstWord[0] & 0xdf) >= 'A') && ((firstWord[1] & 0xdf) <= 'Z')                    
                 )) ||
                 (firstWord[1] != 0 && i < SKEY_COUNT && !strcmp(firstWord, special_key_code_str[i]))
-                
             ){
                 foundKeybind = true;
 
