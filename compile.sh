@@ -1,12 +1,12 @@
 mode="full"
 gccPath="cc"
 
-if [ $# -ne 1 ]; then
-    echo "Usage: `basename $0` <mode>"
-    exit 1
-else
-    mode=$1
-fi
+#if [ $# -ne 1 ]; then
+#    echo "Usage: `basename $0` <mode>"
+#    exit 1
+#else
+#    mode=$1
+#fi
 
 Program="glyph"
 RootDir="`pwd`"
@@ -26,7 +26,10 @@ mkdir "$BuildDir" 2> /dev/null
 Sources=(
     "main.c"
 
-    "input_parser.c"
+    "input/config_parser.c"
+    "input/input_parser.c"
+    "input/input.c"
+
     "system/io.c"
 
     "res/res.c"
@@ -80,30 +83,30 @@ for src in ${IncludeDirs[@]}; do
     i=`expr $i + 1`
 done
 
+if [ $mode == "buildTools" -o $mode == "full" ]
+then
+    $gccPath "$EnumToStrSrc" ${IncludeDirs[@]} ${Flags[@]} ${FlagsProd[@]} -o "$EnumToStrBin"
+fi
+
 if [ $mode == "build" -o $mode == "buildP" -o $mode == "full" ]
 then
     rm "$TempSrc" -f 2> /dev/null
 
-    $EnumToStrBin "$CodeDir/res/command_types.h" "$TempSrc" "command_key"
     $EnumToStrBin "$CodeDir/res/command_types.h" "$TempSrc" "command_type"
+    $EnumToStrBin "$CodeDir/input/parser.h" "$TempSrc" "special_key_code"
 fi
 
-if [ $mode == "build" -o $mode == "full" ]
+if [ $mode == "build" ]
 then
     $gccPath "$TempSrc" ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsDebug[@]} -o $OutputExe
 fi
 
-if [ $mode == "buildP" ]
+if [ $mode == "buildP" -o $mode == "full" ]
 then
     $gccPath "$TempSrc" ${Sources[@]} ${IncludeDirs[@]} ${Flags[@]} ${FlagsProd[@]} -o $OutputExe
 fi
 
-if [ $mode == "run"  -o  $mode == "full" ]
+if [ $mode == "run" ]
 then
     $OutputExe
-fi
-
-if [ $mode == "buildTools" ]
-then
-    $gccPath "$EnumToStrSrc" ${IncludeDirs[@]} ${Flags[@]} ${FlagsProd[@]} -o "$EnumToStrBin"
 fi
