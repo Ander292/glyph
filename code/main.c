@@ -698,12 +698,16 @@ static void loadAndParseConfigFile(){
     if(!io_FileExists(configPath)){
         FILE *f = fopen(configPath, "wt");
         if(f == NULL)
-            Die("Fatal error creating file %s", configPath);
+            Die("Fatal error creating config file %s", configPath);
         fputs(defaultConfig, f);
         fclose(f);
     }
     
-    parseConfigFile(configPath);
+    i32 code;
+    if((code = ParseConfigFile(configPath))){
+        memset(loaded_keybind, COMMAND_NEUTRAL, sizeof(loaded_keybind));
+        postEditorMessage(messageDurationDefault, "Error loading config file, error on line %d", code);
+    }
 }
 
 int main(int argc, char *argv[]){

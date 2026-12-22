@@ -19,9 +19,9 @@ static char *trim_whitespace(char *str){
     return str;
 }
 
-void parseConfigFile(const char *config){
+i32 ParseConfigFile(const char *config){
     FILE *f = fopen(config, "r");
-    if(f == NULL) Die("Error parsing config file %s", config);
+    if(f == NULL) return -1; //postEditorMessage("Error parsing config file %s", config);
 
     char readBuffer[256];
 
@@ -87,10 +87,13 @@ void parseConfigFile(const char *config){
             }
         }
         if(!foundCommand || !foundKeybind){
-            Die("Fatal error parsing input dir (%u, %u): %s", 
-                (foundCommand << 1) | foundKeybind, lineCount, readBufferPtr);
+            // Die("Fatal error parsing input dir (%u, %u): %s", 
+            //     (foundCommand << 1) | foundKeybind, lineCount, readBufferPtr);
+            return lineCount + 1;
         }
         lineCount++;
     }
     fclose(f);
+
+    return 0;
 }

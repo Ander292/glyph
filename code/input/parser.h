@@ -109,7 +109,7 @@ bool32 vt_Timeout(vt_parser *p, input_event *ev);
 
 /* config.c */
 
-void parseConfigFile(const char *config);
+i32 ParseConfigFile(const char *config);
 
 extern const char* const special_key_code_str[];
 extern const char* const command_type_str[];
