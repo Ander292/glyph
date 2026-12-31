@@ -63,7 +63,8 @@ Flags=(
 )
 
 FlagsDebug=(
-    "-g"
+    "-g3"
+    "-O0"
     "-DDEBUG"
 )
 

@@ -170,7 +170,7 @@ const char *const bom_existance_string[] = {
 };
 
 const char helpFull[] =
-    "Ctrl key combinations: \r\r"
+    "Ctrl key combinations:\r\r"
 
         "\te -> enter/leave help\r"
         "\tq -> quit\r"
@@ -194,7 +194,7 @@ const char helpFull[] =
         "\tup/down -> scroll one line\r"
         "\tleft/right -> skip one word\r\r"
 
-    "Alt key combinations: \r\r"
+    "Alt key combinations:\r\r"
 
         "\tup -> move current row up\r"
         "\tdown -> move current row down\r"

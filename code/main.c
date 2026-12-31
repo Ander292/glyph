@@ -284,13 +284,13 @@ static void stringIntoInput(string_u32 *inputString){
             PrintA(ESC_RESET_BACKGROUND_ATTRIBUTES);
         }
         wchar32 c = GetCharAtPosU32(inputString, i);
-        //u32 byteCount = charGetByteCount(c);
+        input_event ev;
 
         // TODO: Loads after the first one dont input newlines properly
-        input_event ev;
         if(c == '\n' && TEST_FLAG_LOCAL(FLAG_NEWLINE_ENTER)) ev = EVENT_FROM_SKEY(SKEY_ENTER);
         else if(c == '\n') continue;
         else if(c == '\r') ev = EVENT_FROM_SKEY(SKEY_ENTER);
+        else if(c == '\t') ev = EVENT_FROM_SKEY(SKEY_TAB);
         else if(c < 0x20) ev = EVENT_FROM_CTRL_CHAR(c);
         else ev = EVENT_FROM_CHAR(c);
 
@@ -731,7 +731,7 @@ int main(int argc, char *argv[]){
 
     if(argc > 1){
         strncpy(EC.File, argv[1], sizeof(EC.File));
-        editorLoadFile(0);
+        if(io_FileExists(EC.File)) editorLoadFile(0);
     }else{
         EC.File[0] = 0;
     }

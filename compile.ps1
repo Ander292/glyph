@@ -60,7 +60,8 @@ $Flags = @(
     "-fdiagnostics-color=always"
 )
 $FlagsDebug = @(
-    "-g"
+    "-g3"
+    "-O0"
     "-DDEBUG"
 )
 $FlagsProd = @(
