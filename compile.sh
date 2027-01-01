@@ -1,12 +1,10 @@
 mode="full"
 gccPath="cc"
 
-#if [ $# -ne 1 ]; then
-#    echo "Usage: `basename $0` <mode>"
-#    exit 1
-#else
-#    mode=$1
-#fi
+if [ $# -eq 1 ]
+then
+   mode=$1
+fi
 
 Program="glyph"
 RootDir="`pwd`"
